@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="78 68 556 556">
+  <!-- The File Organizer mark: three pages fanning out of a swoosh, in the app's colours:
+       sea-teal → sea-blue (choices, progress), electric lime (main buttons), slate (shadows).
+       Each page's lines and fold are clipped to that page, so nothing reaches past its edge. -->
+  <defs>
+    <linearGradient id="teal" x1="0" y1="0" x2="0.6" y2="1">
+      <stop offset="0" stop-color="#3bb3bd"/>
+      <stop offset="0.55" stop-color="#13838f"/>
+      <stop offset="1" stop-color="#1f5f9e"/>
+    </linearGradient>
+    <linearGradient id="lime" x1="0.2" y1="0" x2="0.5" y2="1">
+      <stop offset="0" stop-color="#d2f74a"/>
+      <stop offset="1" stop-color="#6fcf3f"/>
+    </linearGradient>
+    <linearGradient id="deep" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2a73b8"/>
+      <stop offset="1" stop-color="#174a7c"/>
+    </linearGradient>
+    <linearGradient id="slate" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#c3cad6"/>
+      <stop offset="1" stop-color="#8a93a6"/>
+    </linearGradient>
+    <!-- a softly rounded top-left corner, a top edge that arcs to the tip, a left edge that curves -->
+    <path id="big" d="M126 176 Q122 158 140 153 C246 124 384 128 462 165 C350 215 286 330 272 502 C214 440 150 330 126 176 Z"/>
+    <path id="mid" d="M290 492 C300 380 352 270 432 214 C522 258 582 330 606 428 C500 372 362 382 290 492 Z"/>
+    <path id="small" d="M345 494 C420 432 482 406 548 412 C538 462 532 512 526 562 C470 522 410 497 345 494 Z"/>
+    <clipPath id="in-big"><use href="#big"/></clipPath>
+    <clipPath id="in-mid"><use href="#mid"/></clipPath>
+    <clipPath id="in-small"><use href="#small"/></clipPath>
+  </defs>
+
+  <!-- swoosh -->
+  <!-- hugs the big page's curve: its thin top tip starts under the page, it thickens as it sweeps
+       round the bottom, then tapers out under the small page -->
+  <path d="M128 236 C120 360 236 532 452 524 C300 540 156 452 112 268 Q108 246 128 236 Z" fill="url(#slate)"/>
+
+  <!-- big page -->
+  <use href="#big" fill="url(#teal)"/>
+  <g clip-path="url(#in-big)">
+    <!-- its fold: a darker band along the inner edge -->
+    <path d="M206 438 C232 340 318 238 462 165 C350 215 286 330 272 502 C250 478 226 460 206 438 Z" fill="#174a7c" opacity="0.45"/>
+    <g stroke="#fff" stroke-width="11" stroke-linecap="round" fill="none" opacity="0.92">
+      <!-- left ends follow the page's curved edge; each line shorter than the one above, all
+           tilted like the top edge, and ending before the darker fold -->
+      <path d="M156 192 Q228 176 304 170"/>
+      <path d="M160 228 Q222 214 288 206"/>
+      <path d="M166 264 Q218 251 270 243"/>
+      <path d="M174 300 Q214 289 252 281"/>
+      <path d="M184 336 Q210 328 234 322"/>
+      <path d="M196 372 L214 366"/>
+    </g>
+  </g>
+
+  <!-- middle page (white edge keeps it apart from the big one) -->
+  <use href="#mid" fill="url(#lime)" stroke="#fff" stroke-width="9" stroke-linejoin="round" paint-order="stroke"/>
+  <g clip-path="url(#in-mid)">
+    <!-- its fold -->
+    <path d="M294 470 C350 395 480 372 606 428 C540 405 410 402 330 440 C316 450 304 460 294 470 Z" fill="#3f8f1f" opacity="0.5"/>
+    <g stroke="#2f5a0c" stroke-width="10" stroke-linecap="round" fill="none" opacity="0.45">
+      <path d="M418 252 L476 294"/>
+      <path d="M396 280 L484 340"/>
+      <path d="M374 310 L450 358"/>
+      <path d="M354 340 L404 370"/>
+      <path d="M336 368 L352 377"/>
+    </g>
+  </g>
+
+  <!-- small page -->
+  <use href="#small" fill="url(#deep)" stroke="#fff" stroke-width="9" stroke-linejoin="round" paint-order="stroke"/>
+  <g clip-path="url(#in-small)" stroke="#fff" stroke-width="8" stroke-linecap="round" fill="none" opacity="0.85">
+    <path d="M436 452 L448 494"/>
+    <path d="M460 440 L476 506"/>
+    <path d="M485 432 L501 514"/>
+    <path d="M510 428 L518 496"/>
+  </g>
+</svg>

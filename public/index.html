@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="token" content="__TOKEN__">
+  <title>File Organizer</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="icon" href="icon.png" type="image/png" sizes="256x256">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="bar">
+    <div class="brand">
+      <img class="mark" src="icon.svg" alt="" width="34" height="34">
+      <h1>File Organizer</h1>
+    </div>
+    <ol id="rail" class="rail" aria-label="Steps" tabindex="-1" hidden>
+      <li data-phase="scan">Finding files</li>
+      <li data-phase="hash">Finding duplicates</li>
+      <li data-phase="similar">Finding look-alikes</li>
+      <li data-phase="ready">Your go</li>
+      <li data-phase="move">Sorting</li>
+      <li data-phase="clean">Tidying up</li>
+      <li data-phase="done">Done</li>
+    </ol>
+    <!-- A moon in light mode, a sun in dark mode (app.js sets data-mode). -->
+    <button id="theme" type="button" class="theme" aria-label="Switch to dark mode"><span aria-hidden="true">
+      <svg class="i-moon" viewBox="0 0 24 24"><path d="M20.5 14.2A8.5 8.5 0 1 1 9.8 3.5a6.6 6.6 0 0 0 10.7 10.7z"/></svg>
+      <svg class="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>
+    </span></button>
+    <div id="progress" class="progress" role="progressbar" aria-label="Progress of this step" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" hidden><div></div></div>
+    <p id="announce" class="sr-only" aria-live="polite"></p>
+  </header>
+
+  <dl id="strip" class="strip" hidden>
+    <div><dt>Files found</dt><dd data-count="found">0</dd></div>
+    <div><dt><i class="k photo"></i>Photos</dt><dd data-count="photo">0</dd></div>
+    <div><dt><i class="k video"></i>Videos</dt><dd data-count="video">0</dd></div>
+    <div><dt><i class="k document"></i>Documents</dt><dd data-count="document">0</dd></div>
+    <div><dt>Folders made</dt><dd data-count="folders">0</dd></div>
+    <div><dt>Duplicates</dt><dd data-count="duplicates">0</dd></div>
+    <div><dt>Look-alikes</dt><dd data-count="similar">0</dd></div>
+    <div class="s-skip" hidden><dt>Left in place</dt><dd data-count="skipped">0</dd></div>
+    <div class="s-err" hidden><dt>Problems</dt><dd data-count="errors">0</dd></div>
+    <div class="s-done"><dt id="done-label">Sorted</dt><dd data-count="percent">0%</dd></div>
+  </dl>
+
+  <main id="stage" class="stage">
+    <!-- Idle: soft light drifting behind the form. -->
+    <div class="poster" aria-hidden="true"><i></i><i></i><i></i></div>
+
+    <section id="cards-left" class="column" aria-label="Sorted folders"></section>
+    <div id="ball" class="ball">
+      <!-- "Show each file": the plan, before anything is moved. -->
+      <div id="ready" class="finale" hidden>
+        <h2 id="ready-title" tabindex="-1">Ready</h2>
+        <p id="ready-sub" class="finale-sub"></p>
+        <p id="ready-text" class="finale-text"></p>
+        <div class="finale-actions">
+          <button id="go" type="button" class="btn primary">Start moving</button>
+          <button id="cancel" type="button" class="btn tertiary">Cancel</button>
+        </div>
+        <p id="ready-hint" class="finale-hint">Each card shows how many files it will get. Nothing has been moved yet.</p>
+      </div>
+      <div id="finale" class="finale" hidden>
+        <h2 id="finale-title" tabindex="-1">All sorted</h2>
+        <p id="finale-sub" class="finale-sub"></p>
+        <p id="finale-text" class="finale-text"></p>
+        <div class="finale-actions">
+          <button id="open-dest" type="button" class="btn primary">Open the sorted folder</button>
+          <a id="report-link" class="btn" href="/api/report" target="_blank" rel="noopener">Open the list of changes</a>
+          <button id="undo" type="button" class="btn">Put files back</button>
+          <button id="new-run" type="button" class="btn tertiary">Sort another folder</button>
+        </div>
+        <p id="open-hint" class="finale-hint">Click any folder card to open it.</p>
+        <p id="open-error" class="error" role="alert" hidden></p>
+      </div>
+    </div>
+    <section id="cards-right" class="column" aria-label="Sorted folders, continued"></section>
+
+    <form id="setup" class="setup" autocomplete="off">
+      <div class="segmented tabs" role="radiogroup" aria-label="What to do">
+        <label><input type="radio" name="task" value="sort" checked><span>Sort a folder</span></label>
+        <label><input type="radio" name="task" value="dups"><span>Find duplicates</span></label>
+      </div>
+      <h2 id="setup-title" tabindex="-1">Sort a folder</h2>
+
+      <!-- Find duplicates: several folders, read-only. -->
+      <div id="task-dups" hidden>
+        <p class="help">Add the folders to compare. Nothing is moved or deleted: you get a list of the copies and choose which one you'd keep.</p>
+        <ul id="dup-folders" class="dup-folders"></ul>
+        <button id="dup-add" type="button" class="btn">Add a folder…</button>
+        <div class="go"><span></span><button id="dup-start" type="button" class="btn primary" disabled>Find duplicates</button></div>
+        <p class="last-run">
+          <span>Saved a list before? Open it to see those copies again, with your choices.</span>
+          <button id="dup-open" type="button" class="btn small">Open a saved list…</button>
+          <input id="dup-file" type="file" accept=".csv,text/csv" hidden>
+        </p>
+        <p id="dup-last" class="last-run" hidden>
+          <span>The last extra copies moved aside can still be put back.</span>
+          <button id="dup-undo-last" type="button" class="btn small">Put them back</button>
+        </p>
+      </div>
+
+      <div id="task-sort">
+      <ol class="steps">
+        <li>
+          <span class="step-name">Folder to sort</span>
+          <div class="pick">
+            <output id="source" class="path empty">Not chosen yet</output>
+            <button type="button" class="btn" data-pick="source" aria-label="Choose the folder to sort">Choose…</button>
+          </div>
+        </li>
+        <li>
+          <span class="step-name">Put sorted files in</span>
+          <div class="pick">
+            <output id="dest" class="path empty">Not chosen yet</output>
+            <button type="button" class="btn" data-pick="dest" aria-label="Choose where sorted files go">Choose…</button>
+          </div>
+        </li>
+        <li>
+          <span class="step-name" id="mode-label">Move or copy</span>
+          <div class="segmented" role="radiogroup" aria-labelledby="mode-label">
+            <label><input type="radio" name="mode" value="move" checked><span>Move</span></label>
+            <label><input type="radio" name="mode" value="copy"><span>Copy</span></label>
+          </div>
+          <p id="mode-help" class="help">Files leave the old folders, and folders left empty are removed.</p>
+        </li>
+        <li>
+          <span class="step-name" id="layout-label">Folders</span>
+          <div class="levels">
+            <span class="level-name" id="first-name">First by</span>
+            <div class="segmented" role="radiogroup" aria-labelledby="layout-label first-name">
+              <label><input type="radio" name="first" value="type" checked><span>Type</span></label>
+              <label><input type="radio" name="first" value="year"><span>Year</span></label>
+              <label><input type="radio" name="first" value="place"><span>Place</span></label>
+            </div>
+            <span class="level-name" id="second-name">Then inside by</span>
+            <div class="segmented" role="radiogroup" aria-labelledby="layout-label second-name">
+              <label><input type="radio" name="second" value="" checked><span>Nothing</span></label>
+              <label><input type="radio" name="second" value="year"><span>Year</span></label>
+              <label><input type="radio" name="second" value="month"><span>Month</span></label>
+              <label><input type="radio" name="second" value="type"><span>Type</span></label>
+              <label><input type="radio" name="second" value="place"><span>Place</span></label>
+            </div>
+          </div>
+          <p id="layout-help" class="help">For example Images\Photos\IMG_1427.jpg</p>
+        </li>
+      </ol>
+      <div class="go">
+        <div class="speed">
+          <span id="speed-label">Speed</span>
+          <div class="segmented small" role="radiogroup" aria-labelledby="speed-label">
+            <label><input type="radio" name="speed" value="watch" checked><span>Show each file</span></label>
+            <label><input type="radio" name="speed" value="fast"><span>As fast as possible</span></label>
+          </div>
+        </div>
+        <button id="start" type="submit" class="btn primary" disabled>Start sorting</button>
+      </div>
+      <!-- Inside the Sort tab: the duplicate finder has its own "put back" line. -->
+      <p id="last-run" class="last-run" hidden>
+        <span>The last sort can still be undone.</span>
+        <button id="undo-last" type="button" class="btn small">Put files back</button>
+      </p>
+      </div>
+      <p id="setup-error" class="error" role="alert" hidden></p>
+    </form>
+
+    <!-- Find duplicates: the result. Each group is one picture or file found more than once. -->
+    <section id="dups" class="dups" hidden aria-labelledby="dups-title">
+      <div class="dups-head">
+        <h2 id="dups-title" tabindex="-1">Looking for duplicates</h2>
+        <p id="dups-sub" class="help" aria-live="polite"></p>
+        <div class="dups-tools">
+          <button id="dups-move" type="button" class="btn primary" disabled>Move extra copies aside…</button>
+          <button id="dups-delete" type="button" class="btn" disabled>Delete extra copies…</button>
+          <button id="dups-undo" type="button" class="btn" hidden>Put moved copies back</button>
+          <button id="dups-save" type="button" class="btn">Save list</button>
+          <button id="dups-back" type="button" class="btn tertiary">Back</button>
+        </div>
+        <p id="dups-note" class="help" role="status" hidden></p>
+        <p id="dups-error" class="error" role="alert" hidden></p>
+      </div>
+
+      <!-- While checking: what it is doing, and on which file. -->
+      <div id="dups-progress" class="dups-progress">
+        <p id="dp-step" class="dp-step"></p>
+        <p id="dp-about" class="help"></p>
+        <div class="dp-bar"><div id="dp-fill"></div></div>
+        <p id="dp-count" class="help"></p>
+        <p class="dp-label">Reading now</p>
+        <p id="dp-current" class="dp-current path"></p>
+        <p class="dp-label">Found so far</p>
+        <p id="dp-found" class="dp-found"></p>
+        <p class="dp-label">Just checked</p>
+        <ol id="dp-recent" class="dp-recent"></ol>
+      </div>
+
+      <!-- One choice for every group; a group's own choice (made in that group) wins. -->
+      <div id="dups-all" class="decide decide-all" hidden>
+        <span class="level-name" id="all-label">Keep in every group</span>
+        <div class="segmented" role="radiogroup" aria-labelledby="all-label">
+          <label><input type="radio" name="all-basis" value="oldest"><span>Oldest</span></label>
+          <label><input type="radio" name="all-basis" value="newest"><span>Newest</span></label>
+          <label><input type="radio" name="all-basis" value="best"><span>Best quality</span></label>
+        </div>
+        <span id="all-note" class="verdict"></span>
+      </div>
+
+      <ol id="dups-list" class="dups-list"></ol>
+    </section>
+
+    <!-- A picture at full size. -->
+    <dialog id="viewer" class="viewer" aria-labelledby="viewer-title">
+      <form method="dialog" class="viewer-bar">
+        <h2 id="viewer-title"></h2>
+        <button class="btn tertiary" autofocus>Close</button>
+      </form>
+      <img id="viewer-img" alt="">
+    </dialog>
+  </main>
+
+  <canvas id="fx" class="fx" aria-hidden="true"></canvas>
+
+  <dialog id="picker" class="picker">
+    <form method="dialog">
+      <h2 id="picker-title">Choose a folder</h2>
+      <div class="picker-path">
+        <button id="picker-up" type="button" class="btn small">Up one level</button>
+        <span id="picker-path" class="path">This PC</span>
+      </div>
+      <ul id="picker-list" class="picker-list"></ul>
+      <div id="picker-new" class="picker-new" hidden>
+        <label for="new-folder">Make a new folder inside it (optional)</label>
+        <input id="new-folder" type="text" placeholder="For example: Sorted photos">
+      </div>
+      <p id="picker-error" class="error" hidden></p>
+      <div class="picker-actions">
+        <button value="cancel" class="btn tertiary">Cancel</button>
+        <button id="picker-select" type="button" class="btn primary" disabled>Use this folder</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="viz.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

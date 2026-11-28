@@ -1,0 +1,18 @@
+{
+  "name": "file-organizer",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "fixture": "node test/make-fixture.js",
+    "verify": "node test/verify.js",
+    "test": "powershell -NoProfile -ExecutionPolicy Bypass -File test/cycle.ps1",
+    "package": "node tools/package.js"
+  },
+  "dependencies": {
+    "@rapideditor/country-coder": "6.0.0",
+    "express": "4.21.2",
+    "sharp": "0.33.5"
+  }
+}

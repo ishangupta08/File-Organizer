@@ -1,0 +1,19 @@
+# Installed by `npm install` (package-lock.json pins the versions)
+node_modules/
+
+# Built by `npm run package` (the portable app, ~112 MB, and its zip)
+dist/
+
+# Made by the tests (test\make-fixture.js and test\dups.mjs), rebuilt on every run
+test/fixture-src/
+test/fixture-dest/
+test/fixture-manifest.json
+test/dup-fixture/
+
+# This PC's own state: the last sort's folder and the last extra-copies folder (for Undo)
+last-run.json
+last-aside.json
+
+# Windows clutter
+Thumbs.db
+desktop.ini
