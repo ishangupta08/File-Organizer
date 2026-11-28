@@ -77,7 +77,8 @@ copy the folder to a USB stick or another PC. If Windows says **"Windows protect
 does for new programs that aren't signed by a company), click **More info → Run anyway**.
 
 ## FAQ
-**Is it free?** Yes, free to download and use.
+**Is it free?** Yes. It is open source under the [MIT license](LICENSE): free to use, copy, change
+and share.
 
 **Does it upload my photos anywhere?** No. It never connects to the internet; everything happens
 on your PC.
@@ -148,3 +149,6 @@ byte, undoes, and checks again. More checks:
 | `test\` | The test folder maker, checker and test scripts |
 | `tools\` | The portable build and the source of `File Organizer.exe` |
 | `docs\screenshots\` | The pictures in this README (made with the test folders) |
+
+## License
+[MIT](LICENSE) © 2026 ishangupta08
