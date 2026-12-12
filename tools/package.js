@@ -1,5 +1,5 @@
 // npm run package → dist\File Organizer\ (portable, offline, with its own node.exe and a
-// "File Organizer.exe" to start it) + a zip of it.
+// "File Organizer.exe" to start it), a zip of it, and File-Organizer-Setup.exe (the zip inside an installer).
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
@@ -10,6 +10,8 @@ const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DIST = path.join(ROOT, 'dist');
 const OUT = path.join(DIST, 'File Organizer');
 const ZIP = path.join(DIST, 'File-Organizer-portable.zip');
+const SETUP = path.join(DIST, 'File-Organizer-Setup.exe');
+const VERSION = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8')).version;
 const COPY = ['server.js', 'package.json', 'package-lock.json', 'src', 'public', 'node_modules'];
 // The C# compiler that ships with Windows (.NET Framework 4), for the small launcher .exe.
 const CSC = path.join(process.env.WINDIR || 'C:\\Windows', 'Microsoft.NET', 'Framework64', 'v4.0.30319', 'csc.exe');
@@ -44,6 +46,7 @@ const mb = n => `${(n / 1048576).toFixed(1)} MB`;
 
 fs.rmSync(OUT, { recursive: true, force: true });
 fs.rmSync(ZIP, { force: true });
+fs.rmSync(SETUP, { force: true });
 fs.mkdirSync(path.join(OUT, 'runtime'), { recursive: true });
 
 for (const item of COPY) {
@@ -72,7 +75,6 @@ fs.writeFileSync(icoPath, Buffer.concat([ico, ...pngs]));
 // winexe: a Windows program with no console window of its own.
 execFileSync(CSC, ['/nologo', '/optimize', '/target:winexe', '/r:System.Windows.Forms.dll', `/win32icon:${icoPath}`,
   `/out:${path.join(OUT, 'File Organizer.exe')}`, path.join(ROOT, 'tools', 'launcher.cs')], { stdio: 'inherit' });
-fs.rmSync(icoPath);
 
 const check = execFileSync(path.join(OUT, 'runtime', 'node.exe'), ['--input-type=module', '-e', SELF_CHECK], {
   cwd: OUT,
@@ -88,5 +90,24 @@ console.log(check);
 execFileSync('powershell.exe', ['-NoProfile', '-Command',
   `Compress-Archive -Path '${OUT.replace(/'/g, "''")}' -DestinationPath '${ZIP.replace(/'/g, "''")}'`], { stdio: 'inherit' });
 
+// The installer: tools/setup.cs built twice, first as the uninstaller (no zip inside), then as
+// Setup with the zip and the uninstaller inside it. version.cs gives both the app's version.
+const versionCs = path.join(DIST, 'version.cs');
+const uninstaller = path.join(DIST, 'uninstall.exe');
+fs.writeFileSync(versionCs, `using System.Reflection;
+[assembly: AssemblyProduct("File Organizer")]
+[assembly: AssemblyTitle("File Organizer Setup")]
+[assembly: AssemblyVersion("${VERSION}")]
+[assembly: AssemblyFileVersion("${VERSION}")]
+static class AppVersion { public const string Text = "${VERSION}"; }
+`);
+const csc = (out, extra) => execFileSync(CSC, ['/nologo', '/optimize', '/target:winexe', '/r:System.Windows.Forms.dll',
+  '/r:System.IO.Compression.dll', '/r:System.IO.Compression.FileSystem.dll', `/win32icon:${icoPath}`, ...extra,
+  `/out:${out}`, path.join(ROOT, 'tools', 'setup.cs'), versionCs], { stdio: 'inherit' });
+csc(uninstaller, []);
+csc(SETUP, [`/resource:${ZIP},app.zip`, `/resource:${uninstaller},uninstall.exe`]);
+for (const f of [icoPath, versionCs, uninstaller]) fs.rmSync(f);
+
 console.log(`Folder: ${OUT} (${mb(sizeOf(OUT))})`);
 console.log(`Zip:    ${ZIP} (${mb(sizeOf(ZIP))})`);
+console.log(`Setup:  ${SETUP} (${mb(sizeOf(SETUP))})`);

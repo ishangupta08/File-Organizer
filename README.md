@@ -11,7 +11,7 @@ folder inside, then files them as `2018\05 May`, `Images\Screenshots` or `Thaila
 
 It works offline, deletes nothing, and Undo puts every file back.
 
-**[⬇ Download for Windows](https://github.com/ishangupta08/File-Organizer/releases/latest/download/File-Organizer-portable.zip)** (43 MB zip, Windows 10 and 11, nothing to install) · [All releases](https://github.com/ishangupta08/File-Organizer/releases)
+**[⬇ Download the installer](https://github.com/ishangupta08/File-Organizer/releases/latest/download/File-Organizer-Setup.exe)** (43 MB, Windows 10 and 11) · **[⬇ Portable zip](https://github.com/ishangupta08/File-Organizer/releases/latest/download/File-Organizer-portable.zip)** (no install) · [All releases](https://github.com/ishangupta08/File-Organizer/releases)
 
 ![File Organizer sorting photos live: thumbnails move from a sphere into folder cards for Images, Videos and Documents, with counts of photos, videos, documents, duplicates and look-alikes](docs/screenshots/sorting-live.png)
 
@@ -81,15 +81,22 @@ Other files (music, programs and so on) stay where they are. HEIC and RAW photos
 date and checked for exact copies; previews and look-alike matching use the other picture formats.
 
 ## Download and install
-1. **[Download File-Organizer-portable.zip](https://github.com/ishangupta08/File-Organizer/releases/latest/download/File-Organizer-portable.zip)**.
-2. Right-click the zip and choose **Extract All…** (it won't run from inside the zip).
-3. Open the extracted folder and double-click **File Organizer.exe**. It opens in its own window.
-   Close the window to quit.
+There are two downloads. Both are the same app; pick one.
 
-It needs Windows 10 or 11 (64-bit). There is nothing to install, no admin rights are needed and no
-internet. The folder is portable, so you can copy it to a USB stick or another PC. Windows may say
-**"Windows protected your PC"**, as it does for any new program that isn't signed by a company:
-click **More info**, then **Run anyway**.
+**Installer (easiest).** [Download File-Organizer-Setup.exe](https://github.com/ishangupta08/File-Organizer/releases/latest/download/File-Organizer-Setup.exe) and
+double-click it. It installs File Organizer just for you (no admin rights needed) and adds
+shortcuts to the desktop and the Start menu. To update later, run the new installer: your
+settings and Undo stay. To remove it, go to **Settings > Apps > Installed apps** and choose
+**File Organizer > Uninstall**. Your photos and sorted folders stay where they are.
+
+**Portable zip (no install).** [Download File-Organizer-portable.zip](https://github.com/ishangupta08/File-Organizer/releases/latest/download/File-Organizer-portable.zip),
+right-click it and choose **Extract All…** (it won't run from inside the zip), then double-click
+**File Organizer.exe** in the extracted folder. Nothing is installed, so you can keep the folder on
+a USB stick or copy it to another PC. To remove it, delete the folder.
+
+Either way it opens in its own window; close the window to quit. It needs Windows 10 or 11 (64-bit)
+and no internet. Windows may say **"Windows protected your PC"**, as it does for any new program
+that isn't signed by a company: click **More info**, then **Run anyway**.
 
 ## Questions
 **Is it free?** Yes. It's open source under the [MIT license](LICENSE), free to use, copy, change
@@ -137,10 +144,11 @@ It opens in your browser at `http://127.0.0.1:4317`.
 npm run package
 ```
 
-This makes `dist\File Organizer\`, a portable folder (about 114 MB, Node included) and a zip of it.
-To publish it as the download above, attach the zip to a new release:
-`gh release create v1.x.y dist\File-Organizer-portable.zip --title "File Organizer 1.x.y"`
-(keep the file name, so the Download link keeps working).
+This makes `dist\File Organizer\`, a portable folder (about 114 MB, Node included), a zip of it, and
+`File-Organizer-Setup.exe`, an installer with the zip inside (built from `tools\setup.cs`). To publish
+them as the downloads above, attach both to a new release:
+`gh release create v1.x.y dist\File-Organizer-Setup.exe dist\File-Organizer-portable.zip --title "File Organizer 1.x.y"`
+(keep the file names, so the Download links keep working).
 
 ### Test it
 The tests use made-up test folders, never your own files. Close File Organizer first (the tests
@@ -167,7 +175,7 @@ byte, undoes, and checks again. More checks:
 | `src\` | Finding files, dates and places, duplicates and look-alikes, planning, moving, Undo |
 | `public\` | The page: start form, live sort, folder cards, duplicate list, styles, logo |
 | `test\` | The test folder maker, checker and test scripts |
-| `tools\` | The portable build and the source of `File Organizer.exe` |
+| `tools\` | The build, and the source of `File Organizer.exe` and the installer |
 | `docs\screenshots\` | The pictures in this README (made with the test folders) |
 
 ## License
