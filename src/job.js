@@ -327,7 +327,7 @@ export function undo({ speed = 'fast' } = {}) {
         const f = job.files[e.fileId];
         if (f) f.restored = true;
         c.moved = Math.max(0, c.moved - 1);
-        emit('move', e);
+        emit('move', f ? { ...e, card: f.card } : e); // f.card has any name given on the card since
         sendCounts(() => ({ ...c }));
       },
       onError: e => { c.errors++; emit('error', e); },

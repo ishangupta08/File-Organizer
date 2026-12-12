@@ -31,6 +31,7 @@ It works offline, deletes nothing, and Undo puts every file back.
 Folders inside folders, at any depth, are sorted in one go. You can move the files or copy them.
 With "Show each file" you see the plan first and nothing happens until you press Start; then you
 can watch each file go to its folder. You can stop at any time from the logo at the top left.
+Need a new folder for the sorted files? Make it from the folder picker with **New folder**.
 
 ### Find duplicate photos and files
 - Finds copies across several folders and drives: files that are identical byte for byte, and the
@@ -49,9 +50,12 @@ folder and exact copies go to `Duplicates`, so you can check them before deletin
 
 | Sort a folder | Find duplicates |
 |---|---|
-| ![The start page: the headline Your photos, finally in order, four promises (sorting never deletes a file, Undo puts every file back, Copy leaves your folders as they are, works offline), and the Sort a folder form: folder to sort, where sorted files go, move or copy, and how to make folders](docs/screenshots/sort-a-folder.png) | ![Find duplicates: two copies of the same photo side by side with large previews, one marked Keep and one Extra copy, and a choice of Oldest, Newest or Best quality for every group](docs/screenshots/find-duplicates.png) |
+| ![The start page: the headline Your photos, finally in order, four promises (sorting never deletes a file, Undo puts every file back, Copy leaves your folders as they are, works offline), and the Sort a folder form: folder to sort, where sorted files go, move or copy, and how to make folders](docs/screenshots/sort-a-folder.png) | ![Find duplicates: two copies of the same photo side by side with large previews, labelled Keep and Extra copy, and a choice of Oldest, Newest or Best quality for every group](docs/screenshots/find-duplicates.png) |
 
-![Sorting finished in dark mode: 106 files copied into 16 folders, with cards for photos, screenshots, stickers, GIFs, videos, PDF, Word, Excel, PowerPoint and text files, plus Duplicates and Look-alikes set aside](docs/screenshots/sorted-dark-mode.png)
+![Sorting finished in dark mode: All copied, 106 files in 16 folders, with folder cards for photos, screenshots, stickers, GIFs, videos, PowerPoint, Word and text files, each with an Open button, plus Duplicates set aside](docs/screenshots/sorted-dark-mode.png)
+
+The app has a light and a dark look. It follows your Windows setting, or you can pick one with the
+switch at the top right.
 
 ## Is it safe for my photos?
 - **Sorting never deletes a file.** Files are moved or copied, never removed. The one exception is
@@ -133,7 +137,7 @@ It opens in your browser at `http://127.0.0.1:4317`.
 npm run package
 ```
 
-This makes `dist\File Organizer\`, a portable folder (about 112 MB, Node included) and a zip of it.
+This makes `dist\File Organizer\`, a portable folder (about 114 MB, Node included) and a zip of it.
 To publish it as the download above, attach the zip to a new release:
 `gh release create v1.x.y dist\File-Organizer-portable.zip --title "File Organizer 1.x.y"`
 (keep the file name, so the Download link keeps working).

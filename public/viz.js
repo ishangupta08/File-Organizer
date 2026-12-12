@@ -19,7 +19,8 @@
   const MAX_FLIGHTS = 240;
   const FLIGHT_MS = 850;
   const CHIP = 18;
-  const RECENT = 6;
+  const RECENT = 8;
+  const TILE = 40, TILE_GAP = 8; // a card's thumbnail tiles: 40px squares, 8px apart
   const DENSE_AT = 20;
   const THUMB_MS = 200;
   const KINDS = ['photo', 'video', 'document'];
@@ -89,6 +90,7 @@
   // its kind's colour. Each icon is drawn once into a small canvas, again when the theme changes.
   const iconTiles = {};
   let iconGen = 0;
+  // Draws each kind's icon tile; a newer call (theme changed meanwhile) wins.
   function makeIconTiles() {
     const gen = ++iconGen;
     for (const k of KINDS) {
@@ -120,6 +122,7 @@
   }
 
   // ---------- ball ----------
+  // Makes the shapes on the sphere: one per file (up to MAX_ITEMS), shared out by kind.
   function buildItems() {
     const sum = KINDS.reduce((n, k) => n + totals[k], 0);
     const N = Math.min(MAX_ITEMS, sum);
@@ -277,6 +280,7 @@
   }
 
   // ---------- cards ----------
+  // Picks the icon for a column heading: the one kind its cards share, duplicates, or a folder.
   function sectionKind(list) {
     const ks = new Set(list.map(c => c.kind));
     if ([...ks].every(k => k === 'dup' || k === 'similar')) return 'dup';
@@ -296,17 +300,19 @@
     return bestDiff <= 2 ? best : Math.ceil(total / 2);
   }
 
-  // Line icons (24×24, drawn with the current text colour; CSS gives each kind its colour):
-  // a picture, a video camera, a page with text, two stacked sheets (duplicates), a picture with
-  // "≈" (look-alikes), and a folder for folders that hold several kinds (a year, a place).
+  // Line icons from the design system (24×24, stroke 1.75, drawn with the current text colour; CSS
+  // gives each kind its colour): Media/image, File/video, File/document, File/duplicate (two
+  // stacked sheets), File/similar (two overlapping circles), and File/folder for folders that hold
+  // several kinds (a year, a place).
   const ICONS = {
-    photo: '<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="9.5" r="1.8"/><path d="M21 15.5l-4.5-4.5L7 20"/>',
-    video: '<rect x="2.5" y="6" width="14" height="12" rx="3"/><path d="M16.5 10.5l5-3v9l-5-3"/>',
-    document: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/>',
-    dup: '<rect x="8" y="8" width="13" height="13" rx="2.5"/><path d="M16 8V5.5A2.5 2.5 0 0 0 13.5 3h-8A2.5 2.5 0 0 0 3 5.5v8A2.5 2.5 0 0 0 5.5 16H8"/>',
-    similar: '<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M7.5 10.5c1.5-1.4 3-1.4 4.5 0s3 1.4 4.5 0M7.5 14.5c1.5-1.4 3-1.4 4.5 0s3 1.4 4.5 0"/>',
-    mixed: '<path d="M3 7.5A2.5 2.5 0 0 1 5.5 5H9l2 2.5h7.5A2.5 2.5 0 0 1 21 10v7.5a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/>',
+    photo: '<path d="M5.5 4.5h13a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2v-11a2 2 0 0 1 2-2z"/><circle cx="9" cy="10" r="1.5"/><path d="M20.5 16l-5-5-9 8.5"/>',
+    video: '<path d="M16 13l5.22 3.48a.5.5 0 0 0 .78-.42V7.87a.5.5 0 0 0-.75-.43L16 10.5"/><path d="M4 6h10a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z"/>',
+    document: '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z"/><path d="M14 2v4a2 2 0 0 0 2 2h4M10 9H8M16 13H8M16 17H8"/>',
+    dup: '<path d="M15 12v6M12 15h6"/><path d="M10 8h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2V10a2 2 0 0 1 2-2z"/><path d="M4 16a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2"/>',
+    similar: '<circle cx="9" cy="9" r="7"/><circle cx="15" cy="15" r="7"/>',
+    mixed: '<path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2z"/>',
   };
+  // Makes one line icon as an SVG element. An unknown kind gets the folder icon.
   function icon(kind) {
     const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
     svg.setAttribute('viewBox', '0 0 24 24');
@@ -316,8 +322,10 @@
     return svg;
   }
 
-  // A card: an "open" button stretched over the whole card, and a Rename button on top of it
-  // (buttons can't hold buttons). The parts that change are kept so updates never search the DOM.
+  // A card (Cards/Group): an "open" button stretched over the whole card, then the header (kind
+  // icon in a tile; where the folder sits, its name and "n of N"), a thin progress bar, the newest
+  // arrivals and, after sorting, Open and Rename. Rename sits above the open button (buttons can't
+  // hold buttons). The parts that change are kept so updates never search the DOM.
   function buildCard(c) {
     const card = el('div', 'card');
     card.dataset.kind = c.kind;
@@ -326,32 +334,44 @@
     open.type = 'button';
     open.disabled = !openable;
     open.addEventListener('click', () => onOpen(c.key));
-    // Cards/Content: the label (where the folder sits) above the title (kind icon and name).
     const head = el('span', 'head');
-    if (c.caption) head.append(el('span', 'cap', c.caption));
-    const top = el('span', 'top');
+    const tile = el('span', 'tile');
+    tile.append(icon(c.kind));
+    const text = el('span', 'text');
+    if (c.caption) text.append(el('span', 'cap', c.caption));
     const nameEl = el('span', 'name', c.name);
-    top.append(icon(c.kind), nameEl, el('span', 'open', 'Open'));
-    head.append(top);
-    card.append(open, head);
-    // Feedback/Progress bar: "n of N" and the percent above a thin track.
-    const bar = el('span', 'pbar');
-    const barTop = el('span', 'pbar-top');
     const count = el('span', 'count', `0 of ${fmt(c.total)}`);
-    const pct = el('span', 'pct', '0%');
+    text.append(nameEl, count);
+    head.append(tile, text);
     const track = el('span', 'track');
     const fill = el('span', 'fill');
+    track.append(fill);
     const thumbsEl = el('span', 'thumbs');
-    const rename = el('button', 'card-rename', 'Rename');
+    const actions = el('span', 'actions');
+    const openLook = el('span', 'btn small', 'Open'); // looks like the DS button; the card-wide button does the work
+    openLook.setAttribute('aria-hidden', 'true');
+    const rename = el('button', 'btn small tertiary card-rename', 'Rename');
     rename.type = 'button';
     rename.setAttribute('aria-label', `Rename ${c.name} in ${c.section}`); // eight "07 July"s need their year
     rename.addEventListener('click', () => editName(c, nameEl));
-    barTop.append(count, pct);
-    track.append(fill);
-    bar.append(barTop, track);
-    card.append(bar, thumbsEl, rename);
+    actions.append(openLook, rename);
+    card.append(open, head, track, thumbsEl, actions);
     card.classList.toggle('openable', openable);
-    return { el: card, openEl: open, countEl: count, pctEl: pct, thumbsEl, fillEl: fill };
+    return { el: card, openEl: open, countEl: count, thumbsEl, fillEl: fill };
+  }
+
+  // How many thumbnail tiles fit in a card's row (at least one). Measured once and kept, as
+  // reading the width during a sort makes the browser lay out the page again; resize() forgets it.
+  function tilesFit(card) {
+    card.fit ||= Math.floor((card.thumbsEl.clientWidth + TILE_GAP) / (TILE + TILE_GAP)); // 0 while hidden: measure again later
+    return Math.max(1, card.fit);
+  }
+
+  // One thumbnail tile: the file's picture, or its kind's icon when it has none.
+  function thumbTile(r) {
+    const t = el('span', 'thumb');
+    t.append(r.thumb ? thumb(r.id) : icon(r.kind));
+    return t;
   }
 
   // The name turns into a text box: Enter or clicking away saves, Esc cancels.
@@ -383,15 +403,18 @@
     const e = card.el;
     const share = clamp01(card.count / (card.total || 1));
     const full = card.total > 0 && card.count >= card.total;
-    card.countEl.textContent = `${fmt(card.count)} of ${fmt(card.total)}`;
-    card.pctEl.textContent = full ? '✓ Done' : `${Math.floor(100 * share)}%`;
+    card.countEl.textContent = full ? `Done, ${fmt(card.total)} ${card.total === 1 ? 'file' : 'files'}` : `${fmt(card.count)} of ${fmt(card.total)}`;
     card.fillEl.style.width = `${(100 * share).toFixed(1)}%`;
     e.classList.toggle('full', full);
     const where = card.caption && !/unknown$/.test(card.caption) ? ` in ${card.caption}` : card.caption ? `, ${card.caption.toLowerCase()}` : '';
     card.openEl.setAttribute('aria-label', `${card.name}${where}: ${fmt(card.count)} of ${fmt(card.total)} files${openable ? '. Open folder' : ''}`);
     if (t - card.lastThumbs < THUMB_MS) return false;
     card.lastThumbs = t;
-    card.thumbsEl.replaceChildren(...card.recent.map(r => (r.thumb ? thumb(r.id) : icon(r.kind))));
+    // The newest arrivals that fit; when more files are here than tiles, the last tile says "+N".
+    const fit = tilesFit(card);
+    const shown = card.count <= fit ? card.recent : fit > 1 ? card.recent.slice(1 - fit) : [];
+    const more = shown.length ? card.count - shown.length : 0; // rebuilt cards (refresh, rename) have no tiles yet: no lone "+N"
+    card.thumbsEl.replaceChildren(...shown.map(thumbTile), ...(more > 0 ? [el('span', 'thumb more', `+${fmt(more)}`)] : []));
     return true;
   }
 
@@ -446,13 +469,14 @@
     const shown = box.offsetParent !== null; // hidden on compact cards
     const r = (shown ? box : card.el).getBoundingClientRect();
     if (shown) {
-      const i = Math.min(card.recent.length + card.inflight, RECENT - 1);
-      return { x: r.left + 11 + i * 25, y: r.top + 11 };
+      const i = Math.min(card.recent.length + card.inflight, tilesFit(card) - 1);
+      return { x: r.left + TILE / 2 + i * (TILE + TILE_GAP), y: r.top + TILE / 2 };
     }
     return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
   }
 
   // ---------- flights ----------
+  // Draws the files that fly from the sphere to their cards, and drops the ones that have landed.
   function drawFlights(t) {
     const live = [];
     for (const f of flights) {
@@ -491,6 +515,7 @@
   }
 
   // ---------- frame ----------
+  // Sizes the canvas to the window (sharp on high-DPI screens).
   function resize() {
     dpr = window.devicePixelRatio || 1;
     W = window.innerWidth;
@@ -498,6 +523,7 @@
     canvas.width = Math.round(W * dpr);
     canvas.height = Math.round(H * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    for (const c of cards.values()) c.fit = 0; // card widths may have changed
   }
 
   // One animation frame: turn the sphere, move the flying files, redraw the cards that changed.
@@ -653,7 +679,6 @@
       const w = settleWaiters; settleWaiters = [];
       w.forEach(fn => fn());
     },
-    readColors,
   };
 
   readColors();

@@ -15,7 +15,7 @@
       <img class="mark" src="icon.svg" alt="" width="34" height="34">
       <span>File Organizer</span>
     </button></h1>
-    <ol id="rail" class="rail" aria-label="Steps" tabindex="-1" hidden>
+    <ol id="rail" class="rail" aria-label="Progress" tabindex="-1" hidden>
       <li data-phase="scan">Finding files</li>
       <li data-phase="hash">Finding duplicates</li>
       <li data-phase="similar">Finding look-alikes</li>
@@ -51,7 +51,8 @@
     <section id="cards-left" class="column" aria-label="Sorted folders"></section>
     <div id="ball" class="ball">
       <!-- "Show each file": the plan, before anything is moved. -->
-      <div id="ready" class="finale" hidden>
+      <div id="ready" class="finale" data-tone="ready" hidden>
+        <span class="finale-icon" aria-hidden="true"></span>
         <h2 id="ready-title" tabindex="-1">Ready</h2>
         <p id="ready-sub" class="finale-sub"></p>
         <p id="ready-text" class="finale-text"></p>
@@ -61,17 +62,17 @@
         </div>
         <p id="ready-hint" class="finale-hint">Each card shows how many files it will get. Nothing has been moved yet.</p>
       </div>
-      <div id="finale" class="finale" hidden>
+      <div id="finale" class="finale" data-tone="complete" hidden>
+        <span class="finale-icon" aria-hidden="true"></span>
         <h2 id="finale-title" tabindex="-1">All sorted</h2>
         <p id="finale-sub" class="finale-sub"></p>
         <p id="finale-text" class="finale-text"></p>
         <div class="finale-actions">
           <button id="open-dest" type="button" class="btn primary">Open the sorted folder</button>
-          <a id="report-link" class="btn" href="/api/report" target="_blank" rel="noopener">Open the list of changes</a>
-          <button id="undo" type="button" class="btn">Put files back</button>
-          <button id="new-run" type="button" class="btn tertiary">Sort another folder</button>
+          <button id="new-run" type="button" class="btn">Sort another folder</button>
+          <button id="undo" type="button" class="btn tertiary">Put files back</button>
         </div>
-        <p id="open-hint" class="finale-hint">Click any folder card to open it.</p>
+        <p id="open-hint" class="finale-hint">Click any folder card to open it, or see the <a id="report-link" href="/api/report" target="_blank" rel="noopener">list of changes</a>.</p>
         <p id="open-error" class="error" role="alert" hidden></p>
       </div>
     </div>
@@ -105,17 +106,17 @@
 
       <!-- Find duplicates: several folders, read-only. -->
       <div id="task-dups" hidden>
-        <p class="help">Add the folders to compare. Nothing is moved or deleted: you get a list of the copies and choose which one you'd keep.</p>
+        <p class="help">Add the folders to compare. This does not move or delete files. You get a list of the copies, and you choose the copy to keep.</p>
         <ul id="dup-folders" class="dup-folders"></ul>
         <button id="dup-add" type="button" class="btn">Add a folder…</button>
         <div class="go"><span></span><button id="dup-start" type="button" class="btn primary" disabled>Find duplicates</button></div>
         <p class="last-run">
-          <span>Saved a list before? Open it to see those copies again, with your choices.</span>
+          <span>Open a list that you saved before. It shows the copies and your choices again.</span>
           <button id="dup-open" type="button" class="btn small">Open a saved list…</button>
           <input id="dup-file" type="file" accept=".csv,text/csv" hidden>
         </p>
         <p id="dup-last" class="last-run" hidden>
-          <span>The last extra copies moved aside can still be put back.</span>
+          <span>You can put back the extra copies that you moved aside last time.</span>
           <button id="dup-undo-last" type="button" class="btn small">Put them back</button>
         </p>
       </div>
@@ -142,7 +143,7 @@
             <label><input type="radio" name="mode" value="move" checked><span>Move</span></label>
             <label><input type="radio" name="mode" value="copy"><span>Copy</span></label>
           </div>
-          <p id="mode-help" class="help">Files leave the old folders, and folders left empty are removed.</p>
+          <p id="mode-help" class="help">The files move out of the old folders. Folders that become empty are removed.</p>
         </li>
         <li>
           <span class="step-name" id="layout-label">Folders</span>
@@ -177,7 +178,7 @@
       </div>
       <!-- Inside the Sort tab: the duplicate finder has its own "put back" line. -->
       <p id="last-run" class="last-run" hidden>
-        <span>The last sort can still be undone.</span>
+        <span>You can undo the last sort.</span>
         <button id="undo-last" type="button" class="btn small">Put files back</button>
       </p>
       </div>
@@ -256,18 +257,19 @@
     <form method="dialog">
       <h2 id="picker-title">Choose a folder</h2>
       <div class="picker-path">
-        <button id="picker-up" type="button" class="btn small">Up one level</button>
+        <button id="picker-up" type="button" class="btn icon" aria-label="Up one level" title="Up one level"></button>
         <span id="picker-path" class="path">This PC</span>
+        <button id="picker-new-show" type="button" class="btn small tertiary with-icon" hidden>New folder</button>
       </div>
       <ul id="picker-list" class="picker-list"></ul>
       <div id="picker-new" class="picker-new" hidden>
-        <label for="new-folder">Make a new folder inside it (optional)</label>
+        <label for="new-folder">New folder inside it</label>
         <input id="new-folder" type="text" placeholder="For example: Sorted photos">
       </div>
       <p id="picker-error" class="error" hidden></p>
-      <div class="picker-actions">
-        <button value="cancel" class="btn tertiary">Cancel</button>
-        <button id="picker-select" type="button" class="btn primary" disabled>Use this folder</button>
+      <div class="dialog-actions picker-actions">
+        <button value="cancel" class="btn">Cancel</button>
+        <button id="picker-select" type="button" class="btn primary" disabled>Choose this folder</button>
       </div>
     </form>
   </dialog>

@@ -81,28 +81,25 @@ app.get('/api/list', async (req, res) => {
   res.json({ path: p, parent: parent === p ? null : parent, folders });
 });
 
-app.post('/api/start', (req, res) => {
-  const { source, dest, speed, mode, layout } = req.body || {};
-  const error = isChecking() ? 'A duplicate check is running. Wait for it to finish.' : job.start({ source, dest, speed, mode, layout });
-  res.json(error ? { ok: false, error } : { ok: true });
-});
+// Runs one action for a POST and replies { ok: true, ...its result } or { ok: false, error }.
+// The action gives back an error text, an object with an error, a result object, or nothing.
+const act = fn => async (req, res) => {
+  const r = await fn(req.body || {});
+  const error = typeof r === 'string' ? r : r?.error;
+  res.json(error ? { ok: false, error } : { ok: true, ...r });
+};
+const SORTING = 'A sort is running. Wait for it to finish.';
+
+app.post('/api/start', act(({ source, dest, speed, mode, layout }) =>
+  isChecking() ? 'A duplicate check is running. Wait for it to finish.' : job.start({ source, dest, speed, mode, layout })));
 
 // The answer to a planned sort in "Show each file": { start: true } or { start: false } (cancel).
-app.post('/api/go', (req, res) => {
-  const error = job.answer((req.body || {}).start);
-  res.json(error ? { ok: false, error } : { ok: true });
-});
+app.post('/api/go', act(b => job.answer(b.start)));
 
 // Quits what is running (the user clicked the logo and said yes): a sort, an Undo, or a duplicate check.
-app.post('/api/stop', (req, res) => {
-  const error = dupStatus().running ? stopDupCheck() : job.stop();
-  res.json(error ? { ok: false, error } : { ok: true });
-});
+app.post('/api/stop', act(() => (dupStatus().running ? stopDupCheck() : job.stop())));
 
-app.post('/api/undo', (req, res) => {
-  const error = job.undo(req.body || {});
-  res.json(error ? { ok: false, error } : { ok: true });
-});
+app.post('/api/undo', act(b => job.undo(b)));
 
 // Opens a sorted folder in File Explorer. Only folders inside the last destination.
 app.post('/api/open', (req, res) => {
@@ -114,35 +111,21 @@ app.post('/api/open', (req, res) => {
 });
 
 // ---------- Find duplicates (read-only) ----------
-app.post('/api/dups', (req, res) => {
-  const error = job.isBusy() ? 'A sort is running. Wait for it to finish.' : startDupCheck((req.body || {}).folders);
-  res.json(error ? { ok: false, error } : { ok: true });
-});
+app.post('/api/dups', act(b => (job.isBusy() ? SORTING : startDupCheck(b.folders))));
 // A list saved earlier ({ paths }): the same check, on just those files, if they are still there.
-app.post('/api/dups/load', (req, res) => {
-  const error = job.isBusy() ? 'A sort is running. Wait for it to finish.' : startDupLoad((req.body || {}).paths);
-  res.json(error ? { ok: false, error } : { ok: true });
-});
+app.post('/api/dups/load', act(b => (job.isBusy() ? SORTING : startDupLoad(b.paths))));
 // Progress while it runs ({ running, step, done, total }), then { result } or { error }.
-app.get('/api/dups', (req, res) => res.json({ ...dupStatus(), canUndoAside: canUndoAside() }));
+// ?brief=1 leaves out the result (every file found), for checks that only need the status.
+app.get('/api/dups', (req, res) => {
+  const s = dupStatus();
+  res.json({ ...s, result: req.query.brief ? null : s.result, canUndoAside: canUndoAside() });
+});
 
 // Moves the chosen extra copies into one folder: { aside, files: [file numbers] }. Undo below.
-app.post('/api/dups/move', async (req, res) => {
-  if (job.isBusy()) return res.json({ ok: false, error: 'A sort is running. Wait for it to finish.' });
-  const { aside, files } = req.body || {};
-  const r = await moveAside(aside, files);
-  res.json(r.error ? { ok: false, error: r.error } : { ok: true, ...r });
-});
+app.post('/api/dups/move', act(b => (job.isBusy() ? SORTING : moveAside(b.aside, b.files))));
 // Sends the chosen extra copies to the Recycle Bin: { files: [i, …] } → { deleted: [i], errors }.
-app.post('/api/dups/delete', async (req, res) => {
-  if (job.isBusy()) return res.json({ ok: false, error: 'A sort is running. Wait for it to finish.' });
-  const r = await recycle((req.body || {}).files);
-  res.json(r.error ? { ok: false, error: r.error } : { ok: true, ...r });
-});
-app.post('/api/dups/undo', async (req, res) => {
-  const r = await undoAside();
-  res.json(r.error ? { ok: false, error: r.error } : { ok: true, ...r });
-});
+app.post('/api/dups/delete', act(b => (job.isBusy() ? SORTING : recycle(b.files))));
+app.post('/api/dups/undo', act(() => undoAside()));
 
 // A picture of the last result: ?size=480 for the preview on its card, ?size=1800 for the viewer.
 // The whole picture is shown (no cropping), upright; never enlarged beyond the original.
@@ -167,11 +150,7 @@ app.post('/api/reveal', (req, res) => {
 });
 
 // Renames a sorted folder from its card: { key, name }.
-app.post('/api/rename', (req, res) => {
-  const { key, name } = req.body || {};
-  const error = job.renameFolder(key, name);
-  res.json(error ? { ok: false, error } : { ok: true });
-});
+app.post('/api/rename', act(b => job.renameFolder(b.key, b.name)));
 
 app.get('/api/status', (req, res) => res.json(job.status()));
 

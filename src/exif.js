@@ -14,7 +14,7 @@ async function readAt(p, where) {
   try {
     const { size } = await fh.stat();
     const len = Math.min(where === 'tail' ? TAIL : HEAD, size);
-    const buf = Buffer.alloc(len);
+    const buf = Buffer.allocUnsafe(len); // only the bytes read are used
     const { bytesRead } = await fh.read(buf, 0, len, where === 'tail' ? size - len : 0);
     return buf.subarray(0, bytesRead);
   } finally {

@@ -87,8 +87,9 @@ export async function recycle(picks) {
   const files = [...new Set(Array.isArray(picks) ? picks : [])].map(i => ({ i, f: state.result.files[i] }));
   if (!files.length || files.some(({ f }) => !f || f.movedTo || f.deleted)) return { error: 'Those copies are not in the list any more. Check again.' };
   // Never the last copy of a group: each group keeps at least one file.
+  const picked = new Set(files.map(x => x.i));
   for (const g of state.result.groups) {
-    if (g.files.every(i => state.result.files[i].movedTo || state.result.files[i].deleted || files.some(x => x.i === i))) {
+    if (g.files.every(i => state.result.files[i].movedTo || state.result.files[i].deleted || picked.has(i))) {
       return { error: 'Each group must keep one copy. Choose which one to keep first.' };
     }
   }
@@ -153,6 +154,7 @@ function working(p) {
 let stopAsked = false;
 const STOP = new Error('stopped by the user');
 const halt = () => { if (stopAsked) throw STOP; };
+// Asks the running check to stop. Returns an error text when nothing is running.
 export function stopDupCheck() {
   if (!state.running) return 'Nothing is running.';
   stopAsked = true;

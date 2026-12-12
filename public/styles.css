@@ -31,6 +31,7 @@
   --text-accent: #4a6655;
   --text-on-accent: #ffffff;
   --text-on-error: #ffffff;
+  --check-on-accent: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E"); /* Form/check in text/on-accent, for filled markers */
   --text-error: #8e322c;
   --border-default: #717c75;
   --border-subtle: #717c7566;
@@ -41,14 +42,39 @@
   --border-error: #ab413a;
   --border-warning: #935a00;
   --icon-error: #ab413a;
+  --icon-primary: #1e2220;
+  --icon-accent: #4a6655;
+  --icon-subtle: #717c75;
+  --icon-info: #316ca5;
+  --icon-success: #3b793f;
+  --background-info-subtle: #316ca51f;
+  --background-success-subtle: #3b793f1f;
+  --border-info: #316ca5;
+  /* Categories 2 (violet), 3 (rust) and 4 (plum): the file kinds' colours (see below). */
+  --icon-category-2: #6e5aa3; --text-category-2: #5a4889; --background-category-2-subtle: #6e5aa31f;
+  --icon-category-3: #9c5223; --text-category-3: #824116; --background-category-3-subtle: #9c52231f;
+  --icon-category-4: #964b78; --text-category-4: #7d3b62; --background-category-4-subtle: #964b781f;
   --shadow-soft: #00000021;
   --shadow-soft-strong: #0000002e;
   --shadow-offset-accent: #31453a;
   --shadow-offset-ink: #121514;
-  /* File kinds (not in the design system): rose, violet, ochre. 3:1 or more as shapes. */
-  --photo: #b83a6a;
-  --video: #6a4fc4;
-  --document: #a8680a;
+  /* File kinds use the DS categories: photos plum (4), videos violet (2), documents rust (3).
+     The icon colour for shapes and icons, the text colour for words, the subtle one for tiles. */
+  --photo: var(--icon-category-4); --photo-text: var(--text-category-4); --photo-subtle: var(--background-category-4-subtle);
+  --video: var(--icon-category-2); --video-text: var(--text-category-2); --video-subtle: var(--background-category-2-subtle);
+  --document: var(--icon-category-3); --document-text: var(--text-category-3); --document-subtle: var(--background-category-3-subtle);
+
+  /* Icons used as CSS masks (they take the colour of their background). */
+  --icon-error-circle: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7.5v5.5M12 16.5v.01'/%3E%3C/svg%3E");
+  --icon-tick-circle: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M8 12.5l2.7 2.7L16 9.8'/%3E%3C/svg%3E");
+  --icon-info-circle: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 11v5.5M12 7.5h.01'/%3E%3C/svg%3E");
+  --icon-alert: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10.3 4.6L2.9 17.5A2 2 0 0 0 4.6 20.5h14.8a2 2 0 0 0 1.7-3L13.7 4.6a2 2 0 0 0-3.4 0z'/%3E%3Cpath d='M12 9.5v4M12 17h.01'/%3E%3C/svg%3E");
+  --icon-check-circle: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M8.5 12.5L11 15l4.5-5'/%3E%3C/svg%3E");
+  --icon-undo: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 14L4 9l5-5'/%3E%3Cpath d='M4 9h10.5a5.5 5.5 0 0 1 0 11H11'/%3E%3C/svg%3E");
+  --icon-folder: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2z'/%3E%3C/svg%3E");
+  --icon-drive: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M22 12H2'/%3E%3Cpath d='M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11zM6 16h.01M10 16h.01'/%3E%3C/svg%3E");
+  --icon-arrow-up: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 19V5M6 11l6-6 6 6'/%3E%3C/svg%3E");
+  --icon-folder-plus: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2z'/%3E%3Cpath d='M12 10v6M9 13h6'/%3E%3C/svg%3E");
 
   --font-family: "IBM Plex Sans", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
   --radius-xs: 2px; --radius-sm: 4px; --radius-md: 8px; --radius-lg: 12px; --radius-full: 999px;
@@ -68,12 +94,16 @@
     --background-accent: #a8c3b1; --background-accent-hover: #bbd1c2; --background-accent-pressed: #96b4a0;
     --background-accent-subtle: #a8c3b124; --background-hover: #e6e9e614; --background-pressed: #e6e9e624;
     --background-overlay: #000000b3; --background-error-subtle: #ab413a33; --background-warning-subtle: #935a0033;
-    --text-primary: #e2e7e1; --text-secondary: #a3aca6; --text-accent: #a8c3b1; --text-on-accent: #121514;
+    --text-primary: #e2e7e1; --text-secondary: #a3aca6; --text-accent: #a8c3b1; --text-on-accent: #121514; --check-on-accent: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23121514' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E");
     --text-error: #f0a199;
     --border-subtle: #6f7a7466; --border-divider: #6f7a7499; --border-strong: #e6e9e699; --border-accent: #a8c3b166; --border-focus: #a8c3b1;
     --border-error: #e0857c; --border-warning: #d9a24a; --icon-error: #f0a199;
     --shadow-soft: #00000066; --shadow-soft-strong: #00000080; --shadow-offset-accent: #31453a; --shadow-offset-ink: #000000;
-    --photo: #f07ba3; --video: #a996f5; --document: #e0a43c;
+    --icon-primary: #e2e7e1; --icon-accent: #a8c3b1; --icon-subtle: #717c75; --icon-info: #9bc2eb; --icon-success: #a2caa2;
+  --background-info-subtle: #9bc2eb24; --background-success-subtle: #a2caa224; --border-info: #9bc2eb;
+  --icon-category-2: #c1b5ea; --text-category-2: #c1b5ea; --background-category-2-subtle: #c1b5ea24;
+  --icon-category-3: #e6b092; --text-category-3: #e6b092; --background-category-3-subtle: #e6b09224;
+  --icon-category-4: #e2abc9; --text-category-4: #e2abc9; --background-category-4-subtle: #e2abc924;
     color-scheme: dark;
   }
 }
@@ -83,12 +113,16 @@
   --background-accent: #a8c3b1; --background-accent-hover: #bbd1c2; --background-accent-pressed: #96b4a0;
   --background-accent-subtle: #a8c3b124; --background-hover: #e6e9e614; --background-pressed: #e6e9e624;
   --background-overlay: #000000b3; --background-error-subtle: #ab413a33; --background-warning-subtle: #935a0033;
-  --text-primary: #e2e7e1; --text-secondary: #a3aca6; --text-accent: #a8c3b1; --text-on-accent: #121514;
+  --text-primary: #e2e7e1; --text-secondary: #a3aca6; --text-accent: #a8c3b1; --text-on-accent: #121514; --check-on-accent: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23121514' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E");
   --text-error: #f0a199;
   --border-subtle: #6f7a7466; --border-divider: #6f7a7499; --border-strong: #e6e9e699; --border-accent: #a8c3b166; --border-focus: #a8c3b1;
   --border-error: #e0857c; --border-warning: #d9a24a; --icon-error: #f0a199;
   --shadow-soft: #00000066; --shadow-soft-strong: #00000080; --shadow-offset-accent: #31453a; --shadow-offset-ink: #000000;
-  --photo: #f07ba3; --video: #a996f5; --document: #e0a43c;
+  --icon-primary: #e2e7e1; --icon-accent: #a8c3b1; --icon-subtle: #717c75; --icon-info: #9bc2eb; --icon-success: #a2caa2;
+  --background-info-subtle: #9bc2eb24; --background-success-subtle: #a2caa224; --border-info: #9bc2eb;
+  --icon-category-2: #c1b5ea; --text-category-2: #c1b5ea; --background-category-2-subtle: #c1b5ea24;
+  --icon-category-3: #e6b092; --text-category-3: #e6b092; --background-category-3-subtle: #e6b09224;
+  --icon-category-4: #e2abc9; --text-category-4: #e2abc9; --background-category-4-subtle: #e2abc924;
   color-scheme: dark;
 }
 
@@ -187,7 +221,6 @@ h2 { font-size: 18px; line-height: 26px; }      /* Title/M */
 .segmented label:has(input:disabled) { cursor: not-allowed; }
 .levels { display: grid; grid-template-columns: auto 1fr; gap: 8px 12px; align-items: center; }
 .level-name { color: var(--text-secondary); white-space: nowrap; }
-.levels .segmented { justify-self: start; }
 .levels .segmented span { padding: 5px 11px; }
 
 .path {
@@ -212,8 +245,7 @@ h2 { font-size: 18px; line-height: 26px; }      /* Title/M */
 .error::before {
   content: ""; flex: none; width: 20px; height: 20px; margin-top: 1px;
   background: var(--icon-error);
-  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7.5v5.5M12 16.5v.01'/%3E%3C/svg%3E") center / contain no-repeat;
-          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7.5v5.5M12 16.5v.01'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: var(--icon-error-circle) center / contain no-repeat;
 }
 
 /* ---------- Header (Navigation/Nav bar) ---------- */
@@ -236,26 +268,35 @@ h2 { font-size: 18px; line-height: 26px; }      /* Title/M */
 .brand:hover { background: var(--background-hover); }
 .mark { display: block; width: 32px; height: 32px; }
 
-/* Stepper (not in the design system): numbered dots joined by a line. Done steps are filled
-   with a tick, the current one has a ring, later ones are outlined. */
-.rail { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 0; list-style: none; margin: 0; padding: 0; counter-reset: step; }
-.rail li { display: flex; align-items: center; gap: 8px; color: var(--text-secondary); counter-increment: step; font-size: 12px; line-height: 18px; }
+/* Stepper (Navigation/Stepper): 24px markers joined by 32px lines. Upcoming: outlined number.
+   Current: a sage-tinted marker with a 2px ring, its label in semibold. Done: filled sage with a
+   check (the line after it turns sage too). The app window is too narrow for seven labels beside the
+   logo, so below 1500px only the current step shows its label (the DS's narrow form); every label
+   is still read out and shown as a tooltip. */
+.rail { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; list-style: none; margin: 0; padding: 0; counter-reset: step; }
+.rail li { display: flex; align-items: center; gap: 8px; color: var(--text-secondary); counter-increment: step; font-weight: 500; font-size: 14px; line-height: 20px; white-space: nowrap; } /* Label/M */
 .rail li::before {
   content: counter(step);
-  width: 24px; height: 24px; flex: none;
+  width: 24px; height: 24px; flex: none; box-sizing: border-box;
   display: grid; place-items: center;
   border-radius: var(--radius-full);
   border: 1px solid var(--border-default);
-  font-weight: 500;
+  font-size: 12px; line-height: 16px; letter-spacing: 0.2px; /* Caption/S */
   transition: background-color var(--duration-base), color var(--duration-base);
 }
-.rail li:not(:last-child)::after { content: ""; width: 20px; height: 2px; margin: 0 8px; border-radius: 1px; background: var(--border-subtle); }
+.rail li:not(:last-child)::after { content: ""; width: 32px; height: 2px; margin-left: 0; border-radius: var(--radius-full); background: var(--border-subtle); }
 .rail li.past { color: var(--text-primary); }
-.rail li.past::before { content: "✓"; background: var(--background-accent); border-color: transparent; color: var(--text-on-accent); }
+.rail li.past::before, .rail li[data-phase="done"].now::before {
+  content: ""; border: 0; background: var(--check-on-accent) center / 16px no-repeat, var(--background-accent);
+}
 .rail li.past::after { background: var(--background-accent); }
-.rail li.now { color: var(--text-primary); font-weight: 500; }
-.rail li.now::before { background: var(--background-accent); border-color: transparent; color: var(--text-on-accent); box-shadow: 0 0 0 3px var(--background-page), 0 0 0 5px var(--border-accent); }
-.rail li[data-phase="done"].now::before { content: "✓"; }
+.rail li.now { color: var(--text-primary); font-weight: 600; }
+.rail li.now::before { background: var(--background-accent-subtle); border: 2px solid var(--border-focus); color: var(--text-accent); font-weight: 500; }
+@media (max-width: 1499.98px) {
+  .rail li:not(.now) { font-size: 0; gap: 0; }
+  .rail li:not(.now)::before { font-size: 12px; }
+  .rail li:not(.now):not(:last-child)::after { margin-left: 8px; }
+}
 
 /* Theme: Light / System / Dark, as icon segments. */
 .theme { margin-left: auto; flex: none; }
@@ -267,7 +308,7 @@ h2 { font-size: 18px; line-height: 26px; }      /* Title/M */
 .progress > div { height: 100%; width: 0; border-radius: inherit; background: var(--background-accent); transition: width var(--duration-base) var(--ease); }
 
 /* ---------- Number strip: Content/Stat (Style=Card) tiles, number above its caption, and one
-   Content/Callout (Style=Accent) for the share done, its "%" a smaller unit. The DS card uses
+   Content/Stat (Style=Highlight) for the share done, its "%" a smaller unit. The DS card uses
    Heading/XL and 24px padding; nine tiles in a row need Heading/M and 12/16 here. ---------- */
 .bar, .strip { flex: none; }
 .strip { display: flex; gap: 12px; margin: 0; padding: 16px 24px; }
@@ -278,13 +319,13 @@ h2 { font-size: 18px; line-height: 26px; }      /* Title/M */
   flex: 1 1 0; min-width: 0; animation: rise var(--duration-base) var(--ease) both;
 }
 .strip dt { color: var(--text-secondary); display: flex; align-items: center; gap: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } /* Body/S */
-.strip dt .ico { width: 16px; height: 16px; }
 .strip dd { margin: 0; font-size: 24px; line-height: 32px; font-weight: 500; letter-spacing: -0.25px; font-variant-numeric: tabular-nums; } /* Heading/M */
 .strip .s-err { border-color: var(--border-error); }
 .strip .s-err dd { color: var(--text-error); }
-.strip .s-done { background: var(--background-accent); border-color: var(--background-accent); flex: 1.2 1 0; }
-.strip .s-done dt, .strip .s-done dd { color: var(--text-on-accent); }
-.strip .unit { font-size: 18px; line-height: 26px; margin-left: 2px; } /* Title/M */
+/* The share done is the strip's one Style=Highlight card: a 2px sage edge and a sage wash, its
+   "%" in the accent. */
+.strip .s-done { background: linear-gradient(var(--background-accent-subtle), var(--background-accent-subtle)) var(--background-card); border: 2px solid var(--icon-accent); padding: 11px 15px; flex: 1.2 1 0; }
+.strip .unit { font-size: 18px; line-height: 26px; margin-left: 2px; color: var(--text-accent); } /* Title/M */
 
 /* ---------- Stage ---------- */
 .stage {
@@ -346,13 +387,12 @@ body:not([data-state="idle"]) .setup { display: none; }
 .hero-points li { display: grid; grid-template-columns: 20px 1fr; gap: 12px; font-size: 14px; line-height: 22px; } /* Body/S */
 /* The footer: small print under the trust points, so it stays with them at any window height. */
 .hero-foot { margin-top: 48px; display: flex; gap: 24px; font-size: 12px; line-height: 18px; color: var(--text-secondary); }
-.hero-foot a { color: var(--text-accent); text-underline-offset: 3px; }
+.hero-foot a, .finale-hint a { color: var(--text-accent); text-underline-offset: 3px; }
 .hero-foot a:hover { text-decoration-thickness: 2px; }
 /* A tick in the accent colour before each point (a mask, so it takes the theme's colour). */
 .hero-points li::before {
   content: ""; width: 20px; height: 20px; margin-top: 1px; background: var(--text-accent);
-  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M8 12.5l2.7 2.7L16 9.8'/%3E%3C/svg%3E") center / contain no-repeat;
-          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M8 12.5l2.7 2.7L16 9.8'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: var(--icon-tick-circle) center / contain no-repeat;
 }
 /* The form's title repeats the chosen tab, so only screen readers get it (it still takes focus). */
 .setup h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
@@ -385,23 +425,36 @@ body:not([data-state="idle"]) .setup { display: none; }
   .levels .segmented span { padding: 7px 8px; min-width: 0; }
   .setup { padding: 20px; }
 }
-/* A chosen folder reads like a read-only field (Forms/Text input). */
-.pick { display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: center; min-width: 0; }
+/* A chosen folder (Forms/Path field): a read-only box with a folder icon and the path (its end
+   kept in view; the whole path is its tooltip), then "Choose…". */
+.pick { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center; min-width: 0; }
 .pick .path, .dup-folders .path {
-  padding: 11px 12px; min-width: 0;
+  position: relative;
+  height: 44px; padding: 9px 12px 9px 40px; min-width: 0;
+  font-size: 16px; line-height: 24px; /* Body/M */
   background: var(--background-card);
-  border: 1px solid var(--border-default);
+  border: 1px solid var(--border-strong);
   border-radius: var(--radius-sm);
-  line-height: 20px;
 }
+.pick .path::before, .dup-folders .path::before {
+  content: ""; position: absolute; left: 12px; top: 11px; width: 20px; height: 20px;
+  background: var(--icon-primary); mask: var(--icon-folder) center / contain no-repeat;
+}
+.pick .path.empty::before { background: var(--icon-subtle); }
 .help { margin: 0; color: var(--text-secondary); max-width: 60ch; }
+/* A note with one action (Feedback/Alert, Status=Info, Show action on): an info icon, the line,
+   and its button. */
 .last-run {
-  display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
-  margin: 16px 0 0; padding: 12px 16px;
-  background: var(--background-section-subtle);
-  border-radius: var(--radius-md);
-  color: var(--text-secondary);
+  display: flex; align-items: center; gap: 12px;
+  margin: 16px 0 0; padding: 11px 15px;
+  background: var(--background-info-subtle);
+  border: 1px solid var(--border-info);
+  border-radius: var(--radius-sm);
+  color: var(--text-primary);
 }
+.last-run::before { content: ""; flex: none; align-self: flex-start; margin-top: 1px; width: 20px; height: 20px; background: var(--icon-info); mask: var(--icon-info-circle) center / contain no-repeat; }
+.last-run > span { flex: 1; }
+.last-run .btn { flex: none; }
 .speed { display: flex; align-items: center; gap: 8px; color: var(--text-secondary); }
 .go { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 16px; flex-wrap: wrap; }
 
@@ -425,77 +478,72 @@ body:not([data-state="idle"]) .setup { display: none; }
 .section h3 .title { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .section h3 .ico { width: 20px; height: 20px; align-self: center; }
 .section h3 .meta { font-size: 12px; line-height: 18px; font-weight: 400; color: var(--text-secondary); white-space: nowrap; } /* Caption/M */
-.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(164px, 1fr)); gap: 12px; padding: 2px; }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(176px, 1fr)); gap: 12px; padding: 2px; }
 .dense .thumbs { display: none; }
 
-/* A card is a Cards/Content (Density=Compact): the accent label (where the folder sits, when that
-   helps), the title (kind icon and folder name), then a Feedback/Progress bar for the files that
-   have arrived, then the newest arrivals. 16px padding, not 24, so two cards fit side by side. */
+/* A card is a Cards/Group: its kind's colour (DS category; folders of several kinds, duplicates
+   and look-alikes use the accent) tints it while files arrive, colours the icon tile, the count and
+   the 4px progress bar. Then the newest arrivals as tiles, and Open and Rename once sorted. */
 .card {
+  --tone: var(--icon-accent); --tone-text: var(--text-accent); --tone-subtle: var(--background-accent-subtle);
   font: inherit;
   color: var(--text-primary);
   text-align: left;
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 16px;
   min-width: 0;
-  padding: 16px;
-  background: var(--background-card);
-  border: 1px solid var(--border-default);
-  border-radius: var(--radius-md);
+  padding: 20px;
+  background: linear-gradient(var(--tone-subtle), var(--tone-subtle)) var(--background-card); /* a flat tint over the card */
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
   transition: box-shadow var(--duration-base) var(--ease);
 }
+.card[data-kind="photo"] { --tone: var(--photo); --tone-text: var(--photo-text); --tone-subtle: var(--photo-subtle); }
+.card[data-kind="video"] { --tone: var(--video); --tone-text: var(--video-text); --tone-subtle: var(--video-subtle); }
+.card[data-kind="document"] { --tone: var(--document); --tone-text: var(--document-text); --tone-subtle: var(--document-subtle); }
+.card.full { background: var(--background-card); } /* Status=Complete */
 /* Cards rise in one after another when the plan is made (capped, so big plans don't wait). */
 .card { animation: card-in var(--duration-base) var(--ease) both; animation-delay: calc(min(var(--i, 0), 24) * 20ms); }
 @keyframes card-in { from { opacity: 0; transform: translateY(6px); } }
-.card .head { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-.card .cap { color: var(--text-accent); font-size: 12px; line-height: 18px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } /* Caption/M, accent: the DS card label */
-
-/* Feedback/Progress bar: "35 of 70" and the percent above a 6px track filling with the accent.
-   Full, the percent turns into "Done" with a tick (the DS asks for a success message at 100). */
-.card .pbar { display: flex; flex-direction: column; gap: 8px; }
-.card .pbar-top { display: flex; justify-content: space-between; gap: 8px; font-weight: 500; font-size: 14px; line-height: 20px; white-space: nowrap; font-variant-numeric: tabular-nums; } /* Label/M */
-.card .pct { color: var(--text-secondary); }
-.card.full .pct { color: var(--text-accent); }
-.card .track { height: 6px; border-radius: var(--radius-full); background: var(--background-section); overflow: hidden; } /* the DS track's section-subtle vanishes on a dark card */
-.card .fill { display: block; height: 100%; width: 0; border-radius: inherit; background: var(--background-accent); transition: width var(--duration-base) var(--ease); }
+.card .head { display: flex; gap: 12px; align-items: flex-start; min-width: 0; }
+.card .tile { width: 40px; height: 40px; flex: none; display: grid; place-items: center; border-radius: var(--radius-md); background: var(--tone-subtle); }
+.card .tile .ico { width: 24px; height: 24px; color: var(--tone); }
+.card .text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.card .cap { color: var(--text-secondary); font-size: 12px; line-height: 18px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } /* Caption/M: where the folder sits */
+.card .name { font-size: 16px; line-height: 24px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; } /* Title/S */
+.card .count { color: var(--tone-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; } /* Body/S */
+.card .track { height: 4px; border-radius: var(--radius-full); background: var(--border-subtle); overflow: hidden; }
+.card .fill { display: block; height: 100%; width: 0; border-radius: inherit; background: var(--tone); transition: width var(--duration-base) var(--ease); }
 
 /* After sorting, the whole card opens its folder: a clear button stretched over it. */
 .card-open { position: absolute; inset: 0; z-index: 1; background: none; border: 0; padding: 0; cursor: pointer; border-radius: inherit; }
 .card-open:disabled { cursor: default; }
 .card-open:focus-visible { outline-offset: -2px; }
 .card.openable:hover:not(:has(.name-edit)) { box-shadow: var(--shadow-ticket-hover); }
-.card .top { display: flex; align-items: center; gap: 8px; min-width: 0; }
-.card .top .ico { width: 20px; height: 20px; flex: none; }
-.card .name { font-size: 16px; line-height: 24px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; } /* Title/S */
-.card .open { margin-left: auto; font-weight: 500; color: var(--text-accent); opacity: 0; transition: opacity var(--duration-fast); }
-.card.openable:hover .open, .card:has(.card-open:focus-visible) .open { opacity: 1; }
-/* Rename sits above the open button, bottom right; only after sorting. The thumbnails stop short
-   of it, so the two never overlap. */
-.card-rename {
-  position: absolute; right: 8px; bottom: 8px; z-index: 2;
-  font: 500 14px/20px var(--font-family); color: var(--text-accent);
-  background: none; border: 0; border-radius: var(--radius-sm);
-  padding: 4px 8px; cursor: pointer; transition: background-color var(--duration-fast);
-}
-.card-rename:hover { background: var(--background-hover); }
-.card:not(.openable) .card-rename { display: none; }
-.card.openable .thumbs { margin-right: 72px; }
+.card .actions { display: flex; gap: 8px; }
+.card:not(.openable) .actions { display: none; }
+.card .actions > span.btn { pointer-events: none; } /* the look of Open; the card-wide button takes the click */
+.card.openable:hover .actions > span.btn { background: var(--background-section); }
+.card-rename { position: relative; z-index: 2; }
 .name-edit {
-  position: relative; z-index: 2; min-width: 0; flex: 1;
+  position: relative; z-index: 2; min-width: 0;
   font: 500 16px/22px var(--font-family);
   color: var(--text-primary); background: var(--background-card);
   border: 1px solid var(--border-default); border-radius: var(--radius-sm); padding: 0 6px;
 }
-.card .thumbs { display: flex; gap: 4px; margin-top: auto; height: 24px; overflow: hidden; align-items: center; }
-.card .thumbs > * { width: 24px; height: 24px; flex: none; display: block; object-fit: cover; border-radius: var(--radius-xs); }
-.card .thumbs .ico { width: 20px; height: 20px; }
+/* The newest arrivals: 40px tiles (the DS's are 56 tall; these cards are half as wide). */
+.card .thumbs { display: flex; gap: 8px; height: 40px; overflow: hidden; }
+.card .thumb { width: 40px; height: 40px; flex: none; display: grid; place-items: center; border-radius: var(--radius-sm); background: var(--background-section); overflow: hidden; }
+.card .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.card .thumb .ico { width: 20px; height: 20px; }
+.card .thumb.more { font-weight: 500; color: var(--text-secondary); font-variant-numeric: tabular-nums; } /* Label/M */
 .waiting { color: var(--text-secondary); font-size: 16px; line-height: 24px; max-width: 24ch; margin: 8px 0 0; }
 
 /* ---------- Find duplicates ---------- */
 .dup-folders { list-style: none; margin: 12px 0; padding: 0; display: grid; gap: 8px; }
-.dup-folders li { display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: center; animation: rise var(--duration-base) var(--ease) both; }
+.dup-folders li { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center; animation: rise var(--duration-base) var(--ease) both; }
 
 /* Above everything a sort draws (its ending at 6, the sphere's canvas at 5), so nothing from a
    sort can show through over the copies. */
@@ -508,43 +556,53 @@ body:not([data-state="idle"]) .setup { display: none; }
 .dups-list { list-style: none; margin: 0 auto; padding: 0; max-width: 1100px; display: grid; gap: 24px; }
 /* One group: a card. "Your call" (details differ) gets a warning edge on the left; its heading
    says why in words too. */
-.group { background: var(--background-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); padding: 20px 24px; }
+/* Off-screen groups skip layout and paint until scrolled near (long lists stay quick). */
+.group { content-visibility: auto; contain-intrinsic-size: auto 720px; background: var(--background-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); padding: 20px 24px; }
 .group.ask { border-left: 4px solid var(--border-warning); }
 .group h3 { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; margin-bottom: 16px; font-size: 18px; line-height: 26px; }
 .group h3 .why { font-size: 14px; font-weight: 400; color: var(--text-secondary); }
 /* Each copy: a large preview, then everything known about it; values that differ are in red. */
 .copies { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
-.copy { position: relative; display: flex; flex-direction: column; padding: 12px; border: 1px solid var(--border-subtle); border-radius: var(--radius-md); }
-.copy.keep { border-color: var(--background-accent); box-shadow: 0 0 0 1px var(--background-accent); }
-.copy .preview { display: grid; place-items: center; height: 280px; padding: 0; border: 0; border-radius: var(--radius-sm); background: var(--background-section); cursor: zoom-in; overflow: hidden; }
+/* Cards/Comparison: the copy to keep has a 2px sage edge, the others a fine one. The preview stays
+   280px tall (the DS's is 160; large previews were asked for). */
+.copy { position: relative; display: flex; flex-direction: column; gap: 16px; padding: 20px; background: var(--background-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); }
+.copy.keep { border: 2px solid var(--icon-accent); padding: 19px; }
+.copy .preview { display: grid; place-items: center; height: 280px; padding: 0; border: 0; border-radius: var(--radius-md); background: var(--background-section); cursor: zoom-in; overflow: hidden; }
 .copy .preview:disabled { cursor: default; }
 .copy .preview img { max-width: 100%; max-height: 280px; object-fit: contain; }
 .copy .preview .ico { width: 40px; height: 40px; }
-/* Badge (Content/Badge): Keep is filled sage; Extra copy and the rest are outlined. */
+.copy-head { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.copy h4 { flex: 1; min-width: 0; font-size: 16px; line-height: 24px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } /* Title/S */
+/* Badge: a pill with a dot. Keep: sage tint and text; Extra copy and the rest: grey. */
 .copy .badge {
-  position: absolute; top: 20px; left: 20px; padding: 2px 8px;
-  font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0.2px;
-  border-radius: var(--radius-sm);
-  background: var(--background-accent); color: var(--text-on-accent);
+  flex: none; display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px;
+  font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0.2px; /* Caption/S */
+  border-radius: var(--radius-full);
+  background: var(--background-accent-subtle); color: var(--text-accent);
 }
-.copy .badge.extra { background: var(--background-card); color: var(--text-primary); border: 1px solid var(--border-default); }
+.copy .badge::before { content: ""; width: 6px; height: 6px; border-radius: var(--radius-full); background: currentColor; }
+.copy .badge.extra { background: var(--background-section); color: var(--text-secondary); }
 .copy .badge:empty { display: none; }
-.copy h4 { margin: 12px 0 0; font-size: 16px; line-height: 24px; overflow-wrap: anywhere; }
-.props { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 2px 12px; margin: 8px 0 0; }
-.props dt { color: var(--text-secondary); }
+/* Comparison rows: a 96px label, the value, a divider under each. A value that differs between the
+   copies is red with a warning icon (and "differs" for screen readers). */
+.props { display: grid; grid-template-columns: 96px minmax(0, 1fr); margin: 0; }
+.props dt, .props dd { padding: 8px 0; border-bottom: 1px solid var(--border-divider); }
+.props dt { color: var(--text-secondary); padding-right: 12px; overflow-wrap: anywhere; }
 .props dd { margin: 0; overflow-wrap: anywhere; }
-.props .diff { color: var(--text-error); font-weight: 600; }
-.copy .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; padding-top: 12px; }
+.props dd.diff { color: var(--text-error); font-weight: 500; }
+.props dd.diff::before {
+  content: ""; display: inline-block; width: 16px; height: 16px; margin-right: 6px; vertical-align: -3px;
+  background: var(--icon-error); mask: var(--icon-alert) center / contain no-repeat;
+}
+.copy .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; }
 .decide { display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: center; margin-top: 16px; }
 .decide .verdict { color: var(--text-secondary); }
 .decide .verdict.own { color: var(--text-primary); font-weight: 500; }
 /* The choice for every group: a sage-tinted bar above the list. */
 .decide-all { max-width: 1100px; margin: 0 auto 24px; padding: 16px 20px; border-radius: var(--radius-md); background: var(--background-accent-subtle); border: 1px solid var(--border-accent); }
-.decide-all[hidden] { display: none; }
 
 /* While checking */
 .dups-progress { max-width: 1100px; margin: 0 auto; background: var(--background-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); padding: 20px 24px; }
-.dups-progress[hidden] { display: none; }
 .dp-step { margin: 0; font-size: 18px; line-height: 26px; font-weight: 500; }
 .dp-bar { height: 6px; margin: 16px 0 8px; border-radius: var(--radius-full); background: var(--background-section); overflow: hidden; }
 #dp-fill { height: 100%; width: 0; border-radius: inherit; background: var(--background-accent); transition: width var(--duration-base) var(--ease); }
@@ -576,38 +634,64 @@ body:not([data-state="idle"]) .setup { display: none; }
 .viewer-bar h2 { margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #viewer-img { display: block; max-width: 100%; max-height: calc(94vh - 64px); margin: 0 auto; }
 
-/* ---------- The end ---------- */
-.finale { text-align: center; padding: 24px; z-index: 6; position: relative; max-width: 380px; animation: rise var(--duration-base) var(--ease) both; }
-.finale h2 { font-size: 36px; line-height: 44px; letter-spacing: -0.5px; margin-bottom: 12px; } /* Heading/XL */
-.finale-sub { font-size: 18px; line-height: 26px; font-weight: 500; margin: 0 0 8px; }
-.finale-text { color: var(--text-secondary); margin: 0 0 24px; }
-.finale-actions { display: grid; gap: 12px; }
-.finale-actions .tertiary { justify-self: center; }
-.finale-hint { color: var(--text-secondary); margin: 16px 0 0; }
+/* ---------- Ready, done, undone (Feedback/Result panel) ----------
+   A left-aligned card: a round icon tile (Ready: info, Complete: check, Reverted: undo; sorted with
+   problems: warning), the result as a Heading/L title, the numbers, then up to three stacked actions. */
+.finale {
+  position: relative; z-index: 6;
+  display: flex; flex-direction: column; align-items: flex-start; gap: 16px;
+  width: min(400px, 100% - 32px); padding: 32px;
+  background: var(--background-card); border: 1px solid var(--border-default); border-radius: var(--radius-lg);
+  animation: rise var(--duration-base) var(--ease) both;
+}
+.finale-icon { width: 48px; height: 48px; flex: none; display: grid; place-items: center; border-radius: var(--radius-full); background: var(--background-info-subtle); }
+.finale-icon::before { content: ""; width: 24px; height: 24px; background: var(--icon-info); mask: var(--icon-info-circle) center / contain no-repeat; }
+.finale[data-tone="complete"] .finale-icon { background: var(--background-success-subtle); }
+.finale[data-tone="complete"] .finale-icon::before { background: var(--icon-success); mask-image: var(--icon-check-circle); }
+.finale[data-tone="reverted"] .finale-icon { background: var(--background-section); }
+.finale[data-tone="reverted"] .finale-icon::before { background: var(--icon-primary); mask-image: var(--icon-undo); }
+.finale[data-tone="warning"] .finale-icon { background: var(--background-warning-subtle); }
+.finale[data-tone="warning"] .finale-icon::before { background: var(--border-warning); mask-image: var(--icon-alert); }
+.finale h2 { font-size: 30px; line-height: 38px; letter-spacing: -0.25px; font-weight: 600; } /* Heading/L */
+.finale-sub { margin: -8px 0 0; font-size: 16px; line-height: 28px; font-weight: 500; } /* the numbers, right under the title */
+.finale-text { margin: -8px 0 0; font-size: 16px; line-height: 28px; color: var(--text-secondary); } /* Body/M */
+.finale-actions { align-self: stretch; display: grid; gap: 8px; padding-top: 8px; }
+.finale-hint { margin: 0; color: var(--text-secondary); }
+.finale .error { align-self: stretch; }
+/* Short windows (the app's own is 820 tall): a little tighter, so the longest ending still fits. */
+@media (max-height: 860px) { .finale { padding: 24px; gap: 12px; } }
 
-/* ---------- Folder picker ---------- */
-.picker { width: min(560px, calc(100% - 32px)); }
-.picker h2 { margin-bottom: 12px; }
-.picker-path { display: grid; grid-template-columns: auto 1fr; gap: 12px; align-items: center; margin-bottom: 12px; }
-.picker-path .path { color: var(--text-secondary); }
-.picker-list { list-style: none; margin: 0 0 16px; padding: 4px; height: 300px; overflow: auto; border: 1px solid var(--border-default); border-radius: var(--radius-sm); }
+/* ---------- Folder picker (Forms/Folder picker) ----------
+   Title; a toolbar (Up one level as a 44px icon button, where you are, New folder); the list of
+   drives or folders as 44px rows with their icon; Cancel and Choose this folder. A click opens a
+   row (the DS's select-then-choose isn't used: choosing picks the folder that is open). */
+.picker form { display: flex; flex-direction: column; gap: 16px; }
+.picker h2 { margin: 0; }
+.picker-path { display: flex; gap: 8px; align-items: center; min-width: 0; }
+.picker-path .path { flex: 1; color: var(--text-secondary); } /* Body/S */
+.btn.icon { width: 44px; height: 44px; padding: 0; flex: none; display: grid; place-items: center; }
+.btn.icon::after, .btn.with-icon::after { content: ""; width: 20px; height: 20px; background: currentColor; mask: var(--icon-arrow-up) center / contain no-repeat; }
+.btn.with-icon { display: inline-flex; align-items: center; gap: 6px; flex: none; flex-direction: row-reverse; }
+.btn.with-icon::after { width: 16px; height: 16px; mask-image: var(--icon-folder-plus); }
+.picker-list { list-style: none; margin: 0; padding: 4px; height: 300px; overflow: auto; display: flex; flex-direction: column; gap: 2px; border: 1px solid var(--border-subtle); border-radius: var(--radius-md); }
 .picker-list button {
-  font: inherit; color: var(--text-primary); background: none; border: 0; border-radius: var(--radius-sm);
-  width: 100%; text-align: left; padding: 8px 10px; cursor: pointer;
-  display: flex; gap: 10px; align-items: center;
+  font: inherit; font-size: 16px; line-height: 24px; color: var(--text-primary); background: none; border: 0; border-radius: var(--radius-md);
+  width: 100%; min-height: 44px; text-align: left; padding: 8px 12px; cursor: pointer;
+  display: flex; gap: 12px; align-items: center;
   transition: background-color var(--duration-fast);
 }
-.picker-list button::before { content: ""; width: 16px; height: 12px; flex: none; border-radius: 2px; background: var(--text-accent); clip-path: polygon(0 0, 40% 0, 50% 18%, 100% 18%, 100% 100%, 0 100%); }
-.picker-list button.drive::before { clip-path: none; height: 9px; }
-.picker-list button:hover, .picker-list button:focus-visible { background: var(--background-hover); outline: none; }
-.picker-list button:focus-visible { box-shadow: inset 0 0 0 2px var(--border-focus); }
-.picker-list .empty { color: var(--text-secondary); padding: 8px; }
-.picker-new { display: grid; gap: 8px; margin-bottom: 16px; }
+.picker-list button span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.picker-list button::before { content: ""; width: 20px; height: 20px; flex: none; background: var(--icon-primary); mask: var(--icon-folder) center / contain no-repeat; }
+.picker-list button.drive::before { mask-image: var(--icon-drive); }
+.picker-list button:hover { background: var(--background-hover); }
+.picker-list button:focus-visible { outline: 2px solid var(--border-focus); outline-offset: -2px; }
+.picker-list .empty { color: var(--text-secondary); padding: 8px 12px; }
+.picker-new { display: grid; gap: 8px; }
 .picker-new label { font-weight: 500; }
-.picker-new input { font: inherit; color: var(--text-primary); background: var(--background-card); border: 1px solid var(--border-default); border-radius: var(--radius-sm); padding: 11px 12px; line-height: 20px; }
+.picker-new input { font: inherit; font-size: 16px; line-height: 24px; color: var(--text-primary); background: var(--background-card); border: 1px solid var(--border-strong); border-radius: var(--radius-sm); padding: 9px 12px; }
 .picker-new input::placeholder { color: var(--text-secondary); }
 .picker-new input:focus-visible { outline-offset: 0; }
-.picker > form > .error { margin-bottom: 16px; }
+.picker-actions { padding-top: 8px; }
 
 /* ---------- Motion shared by screens ---------- */
 @keyframes rise { from { opacity: 0; transform: translateY(8px); } }
@@ -624,10 +708,7 @@ body:not([data-state="idle"]) .setup { display: none; }
 @media (max-width: 900px) {
   body { overflow-y: auto; }
   .bar { gap: 12px; padding: 12px 16px; }
-  .rail li { font-size: 0; gap: 0; } /* dots only; the current step's name below */
-  .rail li::before { font-size: 12px; }
-  .rail li.now { font-size: 12px; gap: 8px; }
-  .rail li:not(:last-child)::after { width: 12px; margin: 0 4px; }
+  .rail li:not(:last-child)::after { width: 16px; }
   .strip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding: 12px 16px; }
   .strip > div { padding: 6px 10px 8px; min-width: 0; }
   .strip .s-done { grid-column: 1 / -1; }
@@ -636,7 +717,6 @@ body:not([data-state="idle"]) .setup { display: none; }
   .column { overflow: visible; padding: 16px; }
   body[data-state="idle"] .stage { min-height: 760px; }
   body[data-state="idle"] .ball, body[data-state="idle"] .column { display: none; }
-  .finale h2 { font-size: 30px; line-height: 38px; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }

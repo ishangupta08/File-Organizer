@@ -67,23 +67,25 @@ export async function findSimilar(files, threshold = 6, { onProgress = () => {},
 
   // Best first: most pixels, then largest file, then scan order.
   prints.sort((a, b) => b.pixels - a.pixels || b.file.size - a.file.size || a.file.id - b.file.id);
-  const taken = new Set();
+  const taken = new Uint8Array(prints.length); // 1 = already in a group
   let group = 0;
   for (let i = 0; i < prints.length; i++) {
-    if (taken.has(i)) continue;
+    // Compares every pair (slow for big folders), so let the server answer Stop and progress now and then.
+    if (i % 256 === 0) await new Promise(setImmediate);
+    if (taken[i]) continue;
     const k = prints[i];
     const extras = [];
     for (let j = i + 1; j < prints.length; j++) {
-      if (taken.has(j)) continue;
+      if (taken[j]) continue;
       const m = prints[j];
       const limit = Math.min(k.detail, m.detail) < LOW_DETAIL ? LOW_DETAIL_THRESHOLD : threshold;
       if (popcount(k.hi ^ m.hi) + popcount(k.lo ^ m.lo) <= limit) {
-        taken.add(j);
+        taken[j] = 1;
         extras.push(m.file);
       }
     }
     if (!extras.length) continue;
-    taken.add(i);
+    taken[i] = 1;
     group++;
     for (const f of extras) {
       f.similarGroup = group;

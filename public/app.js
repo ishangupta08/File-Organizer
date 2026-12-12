@@ -14,14 +14,18 @@
   let runMode = 'move';
   let runSpeed = 'watch';
 
-  // Sends a POST with this page's token (the server refuses POSTs without it) and returns the JSON reply.
+  const STOPPED = 'File Organizer has stopped. Start it again from its window.';
+  // Sends a POST with this page's token (the server refuses POSTs without it) and returns the JSON
+  // reply. If the server does not answer, the reply is { ok: false, error: STOPPED }.
   async function post(url, body) {
-    const r = await fetch(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'X-Token': TOKEN },
-      body: JSON.stringify(body || {}),
-    });
-    return r.json();
+    try {
+      const r = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-Token': TOKEN },
+        body: JSON.stringify(body || {}),
+      });
+      return await r.json();
+    } catch { return { ok: false, error: STOPPED }; }
   }
   const radio = name => document.querySelector(`input[name=${name}]:checked`).value;
   const setState = s => { document.body.dataset.state = s; };
@@ -84,7 +88,7 @@
       const b = document.createElement('button');
       b.type = 'button';
       if (it.drive) b.className = 'drive';
-      b.textContent = it.name;
+      b.append(Object.assign(document.createElement('span'), { textContent: it.name }));
       b.addEventListener('click', () => browse(it.path));
       li.append(b);
       ul.append(li);
@@ -100,6 +104,7 @@
       $('picker-path').textContent = 'This PC';
       $('picker-up').disabled = true;
       $('picker-select').disabled = true;
+      $('picker-new-show').disabled = true; // no new folder among the drives
       const drives = await (await fetch('/api/drives')).json();
       renderList(drives.map(d => ({ name: d, path: d, drive: true })), 'No drives found.');
       return;
@@ -113,6 +118,7 @@
     $('picker-path').title = data.path;
     $('picker-up').disabled = false;
     $('picker-select').disabled = false;
+    $('picker-new-show').disabled = false;
     renderList(data.folders, 'No folders inside this one.');
   }
 
@@ -128,7 +134,9 @@
     $('picker-title').textContent = which === 'source' ? 'Choose the folder to sort'
       : which === 'dups' ? 'Add a folder to check for duplicates'
         : which === 'aside' ? 'Choose where the extra copies go' : 'Choose where the sorted files go';
-    $('picker-new').hidden = which !== 'dest' && which !== 'aside';
+    // A new folder only where files go; the "New folder" button shows the name box.
+    $('picker-new-show').hidden = which !== 'dest' && which !== 'aside';
+    $('picker-new').hidden = true;
     $('new-folder').value = '';
     // For duplicates, start next to the last folder added (they are often side by side).
     // For extra copies, start next to the first folder checked.
@@ -139,6 +147,11 @@
   }
 
   $('picker-up').addEventListener('click', () => browse(pickParent));
+  $('picker-new-show').addEventListener('click', () => {
+    $('picker-new').hidden = false;
+    $('picker-new-show').hidden = true;
+    $('new-folder').focus();
+  });
   $('picker-select').addEventListener('click', () => {
     let p = pickPath;
     if (pickFor === 'dups') { addDupFolder(p); dlg.close(); return; }
@@ -178,8 +191,8 @@
   }
 
   const MODE_HELP = {
-    move: 'Files leave the old folders, and folders left empty are removed.',
-    copy: 'Your old folders stay exactly as they are. Needs room for a second copy of every file.',
+    move: 'The files move out of the old folders. Folders that become empty are removed.',
+    copy: 'Your old folders do not change. The drive needs space for a second copy of each file.',
   };
   document.querySelectorAll('input[name=mode]').forEach(r => r.addEventListener('change', () => {
     $('mode-help').textContent = MODE_HELP[radio('mode')];
@@ -215,6 +228,7 @@
   updateLevels();
 
   // ---------- Running view ----------
+  // Remembers whether this run moves or copies, and names the buttons and the number to match.
   function setRunMode(m) {
     runMode = m === 'copy' ? 'copy' : 'move';
     $('undo').textContent = runMode === 'copy' ? 'Remove the copies' : 'Put files back';
@@ -270,14 +284,8 @@
     setRunMode(radio('mode'));
     runSpeed = radio('speed');
     setCounts(ZERO);
-    try {
-      const r = await post('/api/start', { source: chosen.source, dest: chosen.dest, speed: radio('speed'), mode: radio('mode'), layout: layout() });
-      if (!r.ok) { setupError(r.error); $('start').disabled = false; return; }
-    } catch {
-      setupError('File Organizer has stopped. Start it again from its window, then try again.');
-      $('start').disabled = false;
-      return;
-    }
+    const r = await post('/api/start', { source: chosen.source, dest: chosen.dest, speed: radio('speed'), mode: radio('mode'), layout: layout() });
+    if (!r.ok) { setupError(r.error); $('start').disabled = false; return; }
     enterRunning();
   });
 
@@ -320,13 +328,8 @@
   // The answer to "Ready to sort": start = true starts moving or copying, false cancels.
   async function answer(start) {
     $('go').disabled = $('cancel').disabled = true;
-    try {
-      const r = await post('/api/go', { start });
-      if (!r.ok) { openError(r.error); $('go').disabled = $('cancel').disabled = false; return; }
-    } catch {
-      openError('File Organizer has stopped. Start it again from its window.');
-      return;
-    }
+    const r = await post('/api/go', { start });
+    if (!r.ok) { openError(r.error); $('go').disabled = $('cancel').disabled = false; return; }
     if (start) { hideReady(); Viz.showBall(true); keepFocus($('rail')); }
   }
   $('go').addEventListener('click', () => answer(true));
@@ -359,12 +362,8 @@
   // Opens a sorted folder in Explorer; `key` names the folder card that was clicked.
   async function openFolder(key) {
     openError('');
-    try {
-      const r = await post('/api/open', { key });
-      if (!r.ok) openError(r.error);
-    } catch {
-      openError('File Organizer has stopped. Start it again from its window.');
-    }
+    const r = await post('/api/open', { key });
+    if (!r.ok) openError(r.error);
   }
   // Shows an error under the ending's buttons, or hides it when msg is empty.
   function openError(msg) {
@@ -376,13 +375,9 @@
   // The server renames the folder and sends new cards to every open window.
   Viz.onRename(async (key, name) => {
     openError('');
-    try {
-      const r = await post('/api/rename', { key, name });
-      if (r.ok) announce(`Renamed to ${name}.`);
-      else openError(r.error);
-    } catch {
-      openError('File Organizer has stopped. Start it again from its window.');
-    }
+    const r = await post('/api/rename', { key, name });
+    if (r.ok) announce(`Renamed to ${name}.`);
+    else openError(r.error);
   });
   Viz.onFolders(f => {
     setCounts({ folders: f });
@@ -391,14 +386,19 @@
 
   // ---------- Phase steps + numbers ----------
   const PHASES = ['scan', 'hash', 'similar', 'ready', 'move', 'clean', 'done'];
-  // Moves the stepper on: earlier steps get a tick, this one is marked as current.
+  // Moves the stepper on: earlier steps get a tick (and "completed" for screen readers), this one
+  // is marked as current. Each step's name is also its tooltip, as narrow windows show only the current one.
   function setPhase(name) {
     const i = PHASES.indexOf(name === 'undo' ? 'move' : name);
     document.querySelectorAll('#rail li').forEach((li, j) => {
       li.classList.toggle('past', i >= 0 && j < i);
       li.classList.toggle('now', j === i);
       if (j === i) li.setAttribute('aria-current', 'step'); else li.removeAttribute('aria-current');
-      if (li.dataset.phase === 'move') li.textContent = name === 'undo' ? 'Undoing' : runMode === 'copy' ? 'Copying' : 'Sorting';
+      const label = li.dataset.phase === 'move' ? (name === 'undo' ? 'Undoing' : runMode === 'copy' ? 'Copying' : 'Sorting')
+        : (li.dataset.label ||= li.textContent);
+      li.textContent = label;
+      li.title = label;
+      if (i >= 0 && j < i) li.append(Object.assign(document.createElement('span'), { className: 'sr-only', textContent: ', completed' }));
       if (li.dataset.phase === 'clean') li.hidden = runMode === 'copy';
       if (li.dataset.phase === 'ready') li.hidden = runSpeed === 'fast'; // "As fast as possible" doesn't stop
       if (j === i && name !== 'done') announce(li.textContent);
@@ -432,14 +432,16 @@
     return s.join(' ');
   }
 
-  // Shows the ending panel ("All sorted", "Undone", ...) with its title and text.
-  function showFinale({ title, sub, text, sorted }) {
+  // Shows the ending panel ("All sorted", "Undone", ...) with its title and text. tone picks its
+  // icon: complete, warning (sorted with problems) or reverted. After an undo, starting again leads.
+  function showFinale({ title, sub, text, sorted, tone }) {
+    $('finale').dataset.tone = tone;
+    $('new-run').classList.toggle('primary', !sorted);
     $('finale-title').textContent = title;
     $('finale-sub').textContent = sub;
     $('finale-text').textContent = text;
     $('finale-text').hidden = !text;
     $('open-dest').hidden = !sorted;
-    $('report-link').hidden = !sorted;
     $('open-hint').hidden = !sorted;
     openError('');
     showPanel($('finale'), $('finale-title'), `${title}. ${sub}`);
@@ -467,6 +469,7 @@
       sub: sortedLine(c),
       text: finaleText(c, mode),
       sorted: true,
+      tone: c.errors ? 'warning' : 'complete',
     });
   }
 
@@ -547,7 +550,7 @@
   async function beginCheck(url, body) {
     setupError('');
     const r = await post(url, body)
-      .catch(() => ({ ok: false, error: 'File Organizer has stopped. Start it again from its window, then try again.' }));
+      ;
     if (!r.ok) { setupError(r.error); savedChoices = null; return; }
     setState('dups');
     dupResult = null;
@@ -749,7 +752,9 @@
       const dl = el('dl', 'props');
       for (const [label, vals] of rows) {
         const differs = new Set(vals.map(String)).size > 1;
-        dl.append(el('dt', differs ? 'diff' : null, label), el('dd', differs ? 'diff' : null, vals[k] ?? '—'));
+        const dd = el('dd', differs ? 'diff' : null, vals[k] ?? '—');
+        if (differs) dd.append(el('span', 'sr-only', ', differs')); // the red and the icon say it on screen
+        dl.append(el('dt', differs ? 'diff' : null, label), dd);
       }
       const actions = el('div', 'actions');
       const reveal = el('button', 'btn small', 'Show in folder');
@@ -766,7 +771,10 @@
         pick.addEventListener('click', () => { basis.set(gi, { rule: 'pick', pick: i }); redraw(); });
         actions.append(pick);
       }
-      card.append(preview, el('span', `badge${verdict === 'Keep' ? '' : ' extra'}`, verdict), el('h4', null, f.name), dl, actions);
+      // Cards/Comparison: preview, then the name with its badge (a dot and Keep / Extra copy).
+      const head = el('div', 'copy-head');
+      head.append(Object.assign(el('h4', null, f.name), { title: f.name }), el('span', `badge${verdict === 'Keep' ? '' : ' extra'}`, verdict));
+      card.append(preview, head, dl, actions);
       copies.append(card);
     });
 
@@ -884,7 +892,7 @@
     dupsError('');
     $('dups-delete').disabled = $('dups-move').disabled = true;
     const r = await post('/api/dups/delete', { files: picks })
-      .catch(() => ({ ok: false, error: 'File Organizer has stopped. Start it again from its window.' }));
+      ;
     if (!r.ok) { dupsError(r.error); updateMove(); return; }
     for (const i of r.deleted) dupResult.files[i].deleted = true;
     showDups();
@@ -902,7 +910,7 @@
     dupsError('');
     $('dups-move').disabled = true;
     const r = await post('/api/dups/move', { aside, files: picks })
-      .catch(() => ({ ok: false, error: 'File Organizer has stopped. Start it again from its window.' }));
+      ;
     if (!r.ok) { dupsError(r.error); updateMove(); return; }
     for (const m of r.moved) dupResult.files[m.i].movedTo = m.to;
     showDups();
@@ -915,7 +923,7 @@
   async function putBack(button) {
     if (!(await ask('Put moved copies back?', 'Every extra copy that was moved aside goes back to where it was.', 'Put copies back'))) return null;
     button.disabled = true;
-    const r = await post('/api/dups/undo', {}).catch(() => ({ ok: false, error: 'File Organizer has stopped. Start it again from its window.' }));
+    const r = await post('/api/dups/undo', {});
     button.disabled = false;
     return r;
   }
@@ -932,7 +940,7 @@
   });
   // On the start form, after a restart: the last move aside can still be undone.
   async function showDupLast() {
-    try { $('dup-last').hidden = !(await (await fetch('/api/dups')).json()).canUndoAside; } catch { /* server stopped */ }
+    try { $('dup-last').hidden = !(await (await fetch('/api/dups?brief=1')).json()).canUndoAside; } catch { /* server stopped */ }
   }
   $('dup-undo-last').addEventListener('click', async () => {
     const r = await putBack($('dup-undo-last'));
@@ -984,7 +992,7 @@
   let quitting = false;
   // What is running now, as the question to ask before stopping it, or null when nothing is.
   async function quitQuestion() {
-    const [s, d] = await Promise.all([fetch('/api/status').then(r => r.json()), fetch('/api/dups').then(r => r.json())]);
+    const [s, d] = await Promise.all([fetch('/api/status').then(r => r.json()), fetch('/api/dups?brief=1').then(r => r.json())]);
     if (d.running) return ['Stop the duplicate check?', 'Nothing has been moved or deleted. You can check again any time.', 'Stop checking'];
     const copy = runMode === 'copy';
     if (s.state === 'undoing') {
@@ -1077,6 +1085,7 @@
       sub: `${n(e.restored)} ${what}.`,
       text: failed ? `${n(failed)} could not be handled yet, usually because the file is open in another program. Close it and press the button again.` : '',
       sorted: false,
+      tone: failed ? 'warning' : 'reverted',
     });
   });
 
