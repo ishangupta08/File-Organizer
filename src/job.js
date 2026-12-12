@@ -170,7 +170,9 @@ async function run(source, dest, speed, mode, layout, destExisted) {
   if (needs.dates) await findYears(files);
   if (needs.places) await findPlaces(files);
   const ordered = plan(files, dest, { layout });
-  emit('plan', { cards: cardList(files, layout) });
+  // photos: every photo in the order it will be moved (-1 where no thumbnail can be made), so the
+  // sphere can show each photo's thumbnail where it will leave from.
+  emit('plan', { cards: cardList(files, layout), photos: ordered.filter(f => f.kind === 'photo').map(f => (f.canThumb ? f.id : -1)) });
   sendCounts.flush();
   emit('counts', { ...c });
 

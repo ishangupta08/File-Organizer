@@ -26,27 +26,34 @@
   const radio = name => document.querySelector(`input[name=${name}]:checked`).value;
   const setState = s => { document.body.dataset.state = s; };
 
-  // ---------- Theme: follows Windows until switched here ----------
-  const darkQuery = matchMedia('(prefers-color-scheme: dark)');
-  let theme = null;
-  try { theme = localStorage.getItem('fo-theme'); } catch { /* private window */ }
-  // Applies light or dark (the saved choice, else Windows' own) and labels the theme button.
+  // ---------- Theme: Light, Dark, or the same as Windows (the default) ----------
+  let theme = 'system';
+  try { theme = localStorage.getItem('fo-theme') || 'system'; } catch { /* private window */ }
+  // Applies the chosen theme (CSS follows Windows when none is set) and ticks its option.
   function applyTheme() {
-    if (theme) document.documentElement.dataset.theme = theme;
-    else delete document.documentElement.dataset.theme;
-    const dark = theme ? theme === 'dark' : darkQuery.matches;
-    $('theme').dataset.mode = dark ? 'dark' : 'light'; // CSS shows a moon in light mode, a sun in dark
-    $('theme').setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode');
-    $('theme').title = dark ? 'Light mode' : 'Dark mode';
+    if (theme === 'system') delete document.documentElement.dataset.theme;
+    else document.documentElement.dataset.theme = theme;
+    document.querySelector(`input[name=theme][value=${theme}]`).checked = true;
   }
-  $('theme').addEventListener('click', () => {
-    const dark = theme ? theme === 'dark' : darkQuery.matches;
-    theme = dark ? 'light' : 'dark';
+  document.querySelectorAll('input[name=theme]').forEach(r => r.addEventListener('change', () => {
+    theme = r.value;
     try { localStorage.setItem('fo-theme', theme); } catch { /* ignore */ }
     applyTheme();
-  });
-  darkQuery.addEventListener('change', applyTheme);
+  }));
   applyTheme();
+
+  // Asks before an action that changes files: resolves true for the action's button, false for
+  // Cancel or Esc. danger paints the button red (deleting).
+  function ask(title, text, ok, danger = false) {
+    const d = $('ask');
+    $('ask-title').textContent = title;
+    $('ask-text').textContent = text;
+    $('ask-ok').textContent = ok;
+    $('ask-ok').className = `btn ${danger ? 'danger' : 'primary'}`;
+    d.returnValue = '';
+    d.showModal();
+    return new Promise(done => d.addEventListener('close', () => done(d.returnValue === 'yes'), { once: true }));
+  }
   // The number strip's labels get the same kind icons as the folder cards.
   document.querySelectorAll('.strip i.k').forEach(i => i.replaceWith(Viz.icon(i.classList[1])));
 
@@ -325,10 +332,10 @@
 
   // Puts the last sort back (asks first). `fail` shows the error in the right place for the button used.
   async function undo(button, fail) {
-    const question = runMode === 'copy'
-      ? `Delete the ${counts.moved ? n(counts.moved) + ' ' : ''}copies? Your original files are not touched.`
-      : counts.moved ? `Put all ${n(counts.moved)} files back where they were?` : 'Put the files from the last sort back where they were?';
-    if (!confirm(question)) return;
+    const yes = runMode === 'copy'
+      ? await ask('Delete the copies?', `This deletes the ${counts.moved ? n(counts.moved) + ' ' : ''}copies this sort made. Your original files are not touched.`, 'Delete copies', true)
+      : await ask('Put files back?', counts.moved ? `All ${n(counts.moved)} files go back to where they were.` : 'The files from the last sort go back to where they were.', 'Put files back');
+    if (!yes) return;
     button.disabled = true;
     const r = await post('/api/undo', { speed: radio('speed') });
     button.disabled = false;
@@ -402,7 +409,7 @@
   // Writes the latest numbers into the number strip.
   function setCounts(c) {
     counts = { ...counts, ...c };
-    counts.percent = counts.found ? `${Math.floor((100 * (counts.moved || 0)) / counts.found)}%` : '0%';
+    counts.percent = counts.found ? `${Math.floor((100 * (counts.moved || 0)) / counts.found)}` : '0'; // the "%" is its own unit
     for (const el of document.querySelectorAll('[data-count]')) {
       const v = counts[el.dataset.count];
       const text = typeof v === 'string' ? v : n(v);
@@ -867,9 +874,9 @@
   $('dups-delete').addEventListener('click', async () => {
     const picks = extrasNow();
     const bytes = picks.reduce((t, i) => t + dupResult.files[i].size, 0);
-    if (!confirm(`Delete ${plural(picks.length, 'extra copy', 'extra copies')} (${size(bytes)})?\n\n` +
+    if (!(await ask(`Delete ${plural(picks.length, 'extra copy', 'extra copies')} (${size(bytes)})?`,
       'They go to the Recycle Bin, where you can restore them. The copy you keep in each group stays where it is. ' +
-      'Copies on a USB stick or network drive have no Recycle Bin, so those are left (move them aside instead).')) return;
+      'Copies on a USB stick or network drive have no Recycle Bin, so those are left (move them aside instead).', 'Delete copies', true))) return;
     dupsError('');
     $('dups-delete').disabled = $('dups-move').disabled = true;
     const r = await post('/api/dups/delete', { files: picks })
@@ -886,8 +893,8 @@
   async function moveExtras(aside) {
     const picks = extrasNow();
     const bytes = picks.reduce((t, i) => t + dupResult.files[i].size, 0);
-    if (!confirm(`Move ${plural(picks.length, 'extra copy', 'extra copies')} (${size(bytes)}) into ${aside}?\n\n` +
-      'They are moved, not deleted. "Put moved copies back" returns every one to where it was.')) return;
+    if (!(await ask(`Move ${plural(picks.length, 'extra copy', 'extra copies')} (${size(bytes)}) aside?`,
+      `Into ${aside}\n\nThey are moved, not deleted. "Put moved copies back" returns every one to where it was.`, 'Move copies'))) return;
     dupsError('');
     $('dups-move').disabled = true;
     const r = await post('/api/dups/move', { aside, files: picks })
@@ -902,7 +909,7 @@
 
   // Asks, then puts the moved-aside copies back. Returns the server's reply, or null if the user said no.
   async function putBack(button) {
-    if (!confirm('Put the extra copies that were moved aside back where they were?')) return null;
+    if (!(await ask('Put moved copies back?', 'Every extra copy that was moved aside goes back to where it was.', 'Put copies back'))) return null;
     button.disabled = true;
     const r = await post('/api/dups/undo', {}).catch(() => ({ ok: false, error: 'File Organizer has stopped. Start it again from its window.' }));
     button.disabled = false;
@@ -987,7 +994,7 @@
     $('progress').firstElementChild.style.width = pct + '%';
     $('progress').setAttribute('aria-valuenow', pct);
   });
-  on('plan', e => Viz.plan(e.cards || []));
+  on('plan', e => Viz.plan(e.cards || [], e.photos));
   on('move', e => Viz.move(e));
   on('counts', e => setCounts(e));
   on('filled', e => Viz.setFilled(e));

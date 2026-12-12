@@ -2,7 +2,8 @@
 // MAX_ITEMS), which thins out as files fly out; a caption under it gives the exact count.
 // Sides: one card per real destination folder, filling up as files land, with the latest arrivals.
 // Files are shapes everywhere: photos rose rounded tiles, videos violet capsules, documents ochre
-// folded pages (colours from styles.css).
+// folded pages (colours from styles.css). Once the plan is made, a photo with a thumbnail shows
+// that picture instead, on the sphere and in flight.
 // The ball and the flights are drawn on one fixed, full-window canvas (#fx); the cards are HTML.
 (function () {
   const canvas = document.getElementById('fx');
@@ -23,7 +24,7 @@
   const THUMB_MS = 200;
   const KINDS = ['photo', 'video', 'document'];
   const GOLDEN = Math.PI * (3 - Math.sqrt(5));
-  const FONT = getComputedStyle(document.documentElement).getPropertyValue('--font').trim() || 'sans-serif';
+  const FONT = getComputedStyle(document.documentElement).getPropertyValue('--font-family').trim() || 'sans-serif';
 
   let W = 0, H = 0, dpr = 1;
   const colors = {};
@@ -41,6 +42,13 @@
   let perKind = { photo: 0, video: 0, document: 0 };   // items of each kind
   let frozen = false;
   let spin = 0, lastT = 0;
+  // Photos on the sphere show their own thumbnails: the ids in moving order (from the plan), and
+  // each loaded thumbnail pre-cut into a rounded tile once, so a frame only copies pixels.
+  let photoIds = [];
+  const tiles = new Map(); // photo id → rounded canvas, or null while loading / when none
+  const tileQueue = [];
+  let tileLoads = 0;
+  const TILE_PX = 40, TILE_LOADS = 4; // 40px covers a 22px tile on a 1.75x screen
 
   // Cards
   const cards = new Map(); // key → { key, el, total, count, inflight, kind, recent, lastThumbs }
@@ -71,31 +79,36 @@
   // Reads the file-kind colours from the CSS, so the canvas matches the current light/dark theme.
   function readColors() {
     const cs = getComputedStyle(document.documentElement);
-    for (const k of [...KINDS, 'ink', 'muted']) colors[k] = cs.getPropertyValue('--' + k).trim();
+    for (const k of KINDS) colors[k] = cs.getPropertyValue('--' + k).trim();
+    colors.ink = cs.getPropertyValue('--text-primary').trim();
+    colors.muted = cs.getPropertyValue('--text-secondary').trim();
+    makeIconTiles();
   }
 
-  // Starts a new path holding one file shape (see addShape).
-  function shape(kind, x, y, s) {
-    ctx.beginPath();
-    addShape(kind, x, y, s);
+  // A file without a thumbnail is drawn as its kind's line icon (the same icons as the cards), in
+  // its kind's colour. Each icon is drawn once into a small canvas, again when the theme changes.
+  const iconTiles = {};
+  let iconGen = 0;
+  function makeIconTiles() {
+    const gen = ++iconGen;
+    for (const k of KINDS) {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="${TILE_PX}" height="${TILE_PX}" fill="none" stroke="${colors[k]}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${ICONS[k]}</svg>`;
+      const img = new Image();
+      img.onload = () => {
+        if (gen !== iconGen) return; // the theme changed again meanwhile
+        const c = document.createElement('canvas');
+        c.width = c.height = TILE_PX;
+        c.getContext('2d').drawImage(img, 0, 0, TILE_PX, TILE_PX);
+        iconTiles[k] = c;
+      };
+      img.src = 'data:image/svg+xml,' + encodeURIComponent(svg);
+    }
   }
 
-  // Adds a shape to the current path, so many shapes can be filled at once. Three silhouettes, so
-  // kinds differ by shape as well as colour: photo a rounded tile, video a capsule, document a page
-  // with a folded corner.
-  function addShape(kind, x, y, s) {
-    if (kind === 'video') {
-      const w = s * 1.2, h = s * 0.72;
-      ctx.roundRect(x - w / 2, y - h / 2, w, h, h / 2);
-    } else if (kind === 'document') {
-      const w = s * 0.78, h = s, f = s * 0.3, l = x - w / 2, t = y - h / 2;
-      ctx.moveTo(l, t);
-      ctx.lineTo(l + w - f, t);
-      ctx.lineTo(l + w, t + f);
-      ctx.lineTo(l + w, t + h);
-      ctx.lineTo(l, t + h);
-      ctx.closePath();
-    } else ctx.roundRect(x - s / 2, y - s / 2, s, s, s * 0.28);
+  // Draws one file at (x, y), size s: its thumbnail when there is one, otherwise its kind's icon.
+  function drawFile(kind, tile, x, y, s) {
+    const pic = tile || iconTiles[kind];
+    if (pic) ctx.drawImage(pic, x - s / 2, y - s / 2, s, s);
   }
 
   // Makes an element with a class name and text.
@@ -173,7 +186,49 @@
     return idx == null ? { x: g.cx, y: g.cy } : itemPos(idx, g);
   }
 
-  // Back half faint and smaller, then the front half; one path per kind per half.
+  // The photo that sits at this rank on the sphere: photos leave from the highest rank down, in
+  // the order they are moved (several photos per shape past MAX_ITEMS). -1 when it has no thumbnail.
+  function photoAt(rank) {
+    if (!photoIds.length || !perKind.photo) return -1;
+    const n = Math.floor(((perKind.photo - 1 - rank) * photoIds.length) / perKind.photo);
+    return photoIds[n] ?? -1;
+  }
+
+  // The rounded thumbnail of a photo, or null until it has loaded (then the tile shape is drawn).
+  // Asks for it the first time, a few at a time, so the server keeps up with the sorting.
+  function tileOf(id) {
+    if (id < 0) return null;
+    if (!tiles.has(id)) { tiles.set(id, null); tileQueue.push(id); loadTiles(); }
+    return tiles.get(id);
+  }
+
+  // Loads queued thumbnails, at most TILE_LOADS at once, and cuts each into a rounded tile.
+  function loadTiles() {
+    while (tileLoads < TILE_LOADS && tileQueue.length) {
+      const id = tileQueue.shift();
+      const ids = photoIds;
+      const img = new Image();
+      tileLoads++;
+      img.onload = img.onerror = () => {
+        tileLoads--;
+        if (img.naturalWidth && ids === photoIds) {
+          const c = document.createElement('canvas');
+          c.width = c.height = TILE_PX;
+          const g = c.getContext('2d');
+          g.beginPath();
+          g.roundRect(0, 0, TILE_PX, TILE_PX, TILE_PX * 0.22);
+          g.clip();
+          g.drawImage(img, 0, 0, TILE_PX, TILE_PX);
+          tiles.set(id, c);
+        }
+        loadTiles();
+      };
+      img.src = `/api/thumb/${id}`;
+    }
+  }
+
+  // Back half faint and smaller, then the front half. Photos with a loaded thumbnail show that
+  // picture; everything else shows its kind's icon.
   function drawBall() {
     if (!items.length) return;
     const g = ballGeom();
@@ -182,14 +237,13 @@
     for (const front of [false, true]) {
       ctx.globalAlpha = ballAlpha * (front ? 1 : 0.28);
       for (const k of KINDS) {
-        ctx.beginPath();
         for (let rank = 0; rank < vis[k]; rank++) {
           const p = itemPos(byKind[k][rank], g);
           if ((p.z >= 0) !== front) continue;
-          addShape(k, p.x, p.y, g.s * (0.72 + 0.28 * Math.abs(p.z)) * (front ? 1 : 0.8));
+          const s = g.s * (0.72 + 0.28 * Math.abs(p.z)) * (front ? 1 : 0.8);
+          const tile = k === 'photo' ? tileOf(photoAt(rank)) : null;
+          drawFile(k, tile, p.x, p.y, s);
         }
-        ctx.fillStyle = colors[k];
-        ctx.fill();
       }
     }
     ctx.globalAlpha = ballAlpha;
@@ -197,19 +251,29 @@
     ctx.globalAlpha = 1;
   }
 
-  // The exact number still to sort, and what a shape stands for when it isn't one file.
+  // The exact number still to sort, and what a shape stands for when it isn't one file, laid out
+  // as a Content/Stat (Style=Inline): the number in Heading/XL, its two-line caption to the right.
   function drawCaption(g) {
     const left = filesLeft();
     const per = filesPerShape();
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'top';
-    const y = g.cy + g.R + 18;
-    ctx.font = `700 17px ${FONT}`;
+    const num = fmt(left);
+    const line1 = `${left === 1 ? 'file' : 'files'} to sort`;
+    const line2 = per > 1.05 ? `Each one stands for about ${fmt(Math.round(per))} files` : 'One picture or icon for each file';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.font = `500 36px ${FONT}`;
+    const wNum = ctx.measureText(num).width;
+    ctx.font = `400 14px ${FONT}`;
+    const wCap = Math.max(ctx.measureText(line1).width, ctx.measureText(line2).width);
+    const x = g.cx - (wNum + 16 + wCap) / 2;
+    const y = g.cy + g.R + 36; // the stat's middle; measureBall leaves 68px under the sphere
+    ctx.font = `500 36px ${FONT}`;
     ctx.fillStyle = colors.ink;
-    ctx.fillText(`${fmt(left)} ${left === 1 ? 'file' : 'files'} to sort`, g.cx, y);
-    ctx.font = `400 13px ${FONT}`;
+    ctx.fillText(num, x, y);
+    ctx.font = `400 14px ${FONT}`;
     ctx.fillStyle = colors.muted;
-    ctx.fillText(per > 1.05 ? `Each shape is about ${fmt(Math.round(per))} files` : 'One shape for each file', g.cx, y + 22);
+    ctx.fillText(line1, x + wNum + 16, y - 11);
+    ctx.fillText(line2, x + wNum + 16, y + 11);
   }
 
   // ---------- cards ----------
@@ -262,23 +326,32 @@
     open.type = 'button';
     open.disabled = !openable;
     open.addEventListener('click', () => onOpen(c.key));
+    // Cards/Content: the label (where the folder sits) above the title (kind icon and name).
+    const head = el('span', 'head');
+    if (c.caption) head.append(el('span', 'cap', c.caption));
     const top = el('span', 'top');
     const nameEl = el('span', 'name', c.name);
     top.append(icon(c.kind), nameEl, el('span', 'open', 'Open'));
-    card.append(open, top);
-    if (c.caption) card.append(el('span', 'cap', c.caption));
-    const num = el('span', 'num');
-    const count = el('span', 'count', '0');
-    const thumbsEl = el('span', 'thumbs');
+    head.append(top);
+    card.append(open, head);
+    // Feedback/Progress bar: "n of N" and the percent above a thin track.
+    const bar = el('span', 'pbar');
+    const barTop = el('span', 'pbar-top');
+    const count = el('span', 'count', `0 of ${fmt(c.total)}`);
+    const pct = el('span', 'pct', '0%');
+    const track = el('span', 'track');
     const fill = el('span', 'fill');
+    const thumbsEl = el('span', 'thumbs');
     const rename = el('button', 'card-rename', 'Rename');
     rename.type = 'button';
     rename.setAttribute('aria-label', `Rename ${c.name} in ${c.section}`); // eight "07 July"s need their year
     rename.addEventListener('click', () => editName(c, nameEl));
-    num.append(count, el('span', 'of', `of ${fmt(c.total)}`));
-    card.append(num, thumbsEl, fill, rename);
+    barTop.append(count, pct);
+    track.append(fill);
+    bar.append(barTop, track);
+    card.append(bar, thumbsEl, rename);
     card.classList.toggle('openable', openable);
-    return { el: card, openEl: open, countEl: count, thumbsEl, fillEl: fill };
+    return { el: card, openEl: open, countEl: count, pctEl: pct, thumbsEl, fillEl: fill };
   }
 
   // The name turns into a text box: Enter or clicking away saves, Esc cancels.
@@ -305,13 +378,15 @@
     input.addEventListener('blur', () => finish(true));
   }
 
-  // Updates one card on screen: count, liquid height, "full", its screen-reader label and (now and then) thumbnails.
+  // Updates one card on screen: count, progress bar, "Done", its screen-reader label and (now and then) thumbnails.
   function render(card, t) {
     const e = card.el;
-    card.countEl.textContent = fmt(card.count);
-    // The tile fills from the bottom with its kind's tint; full, it turns solid (CSS: .full).
-    card.fillEl.style.height = `${(100 * clamp01(card.count / (card.total || 1))).toFixed(1)}%`;
-    e.classList.toggle('full', card.total > 0 && card.count >= card.total);
+    const share = clamp01(card.count / (card.total || 1));
+    const full = card.total > 0 && card.count >= card.total;
+    card.countEl.textContent = `${fmt(card.count)} of ${fmt(card.total)}`;
+    card.pctEl.textContent = full ? '✓ Done' : `${Math.floor(100 * share)}%`;
+    card.fillEl.style.width = `${(100 * share).toFixed(1)}%`;
+    e.classList.toggle('full', full);
     const where = card.caption && !/unknown$/.test(card.caption) ? ` in ${card.caption}` : card.caption ? `, ${card.caption.toLowerCase()}` : '';
     card.openEl.setAttribute('aria-label', `${card.name}${where}: ${fmt(card.count)} of ${fmt(card.total)} files${openable ? '. Open folder' : ''}`);
     if (t - card.lastThumbs < THUMB_MS) return false;
@@ -403,11 +478,7 @@
         ctx.clip();
         ctx.drawImage(img, x - CHIP / 2, y - CHIP / 2, CHIP, CHIP);
         ctx.restore();
-      } else {
-        ctx.fillStyle = colors[f.kind];
-        shape(f.kind, x, y, CHIP);
-        ctx.fill();
-      }
+      } else drawFile(f.kind, null, x, y, CHIP);
       if (raw >= 1) {
         if (!f.reverse) { f.card.inflight--; land(f.card, f.e); }
       } else live.push(f);
@@ -459,9 +530,11 @@
       if (!cards.size && !colL.firstChild) colL.append(el('p', 'waiting', 'Your folders appear here once the files are checked.'));
     },
     // The folder cards: [{ key, name, section, caption, kind, total }] in stage order.
-    plan(list) {
+    plan(list, photos) {
       running = true;
       frozen = true;
+      // A new run's photo ids (a plan resent after a folder rename has none: keep the old ones).
+      if (photos) { photoIds = photos; tiles.clear(); tileQueue.length = 0; }
       for (const c of cards.values()) c.el.remove();
       cards.clear();
       colL.replaceChildren();
@@ -478,8 +551,11 @@
       // Adds a section (Images, Videos, ...) with its heading and its grid of cards.
       const addSection = (col, s, list, continued) => {
         const sec = el('div', 'section');
+        // Content/Section header: the title with its kind icon, and how many folders it holds.
         const h = el('h3');
-        h.append(icon(sectionKind(s.cards)), el('span', null, continued ? `${s.name}, continued` : s.name));
+        const title = el('span', 'title');
+        title.append(icon(sectionKind(s.cards)), el('span', null, continued ? `${s.name}, continued` : s.name));
+        h.append(title, el('span', 'meta', `${list.length} ${list.length === 1 ? 'folder' : 'folders'}`));
         const grid = el('div', 'cards');
         for (const c of list) {
           const card = { ...c, count: 0, inflight: 0, recent: [], lastThumbs: 0, ...buildCard(c) };
