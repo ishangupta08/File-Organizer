@@ -44,8 +44,9 @@ export async function moveFile(from, to) {
 }
 
 // Moves (or copies) every planned file, logging each one before it happens.
-export async function moveAll(files, logPath, speed, { mode = 'move', onMove = () => {}, onError = () => {} } = {}) {
+export async function moveAll(files, logPath, speed, { mode = 'move', onMove = () => {}, onError = () => {}, stopped = () => false } = {}) {
   for (const f of files) {
+    if (stopped()) break; // the user quit: files moved so far stay logged, so Undo still works
     appendLog(logPath, { op: mode, from: f.path, to: f.target, fileId: f.id, folderId: f.folderId, card: f.card, kind: f.kind });
     try {
       if (mode === 'copy') {

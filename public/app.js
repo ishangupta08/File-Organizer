@@ -43,12 +43,13 @@
   applyTheme();
 
   // Asks before an action that changes files: resolves true for the action's button, false for
-  // Cancel or Esc. danger paints the button red (deleting).
-  function ask(title, text, ok, danger = false) {
+  // the other button or Esc. danger paints the button red (deleting); cancel names the other button.
+  function ask(title, text, ok, danger = false, cancel = 'Cancel') {
     const d = $('ask');
     $('ask-title').textContent = title;
     $('ask-text').textContent = text;
     $('ask-ok').textContent = ok;
+    $('ask-no').textContent = cancel;
     $('ask-ok').className = `btn ${danger ? 'danger' : 'primary'}`;
     d.returnValue = '';
     d.showModal();
@@ -263,6 +264,7 @@
     ev.preventDefault();
     if ($('start').disabled) return;
     $('start').disabled = true;
+    quitting = false;
     // Clear before posting: on small folders the scan events can arrive before the reply does.
     Viz.reset();
     setRunMode(radio('mode'));
@@ -560,8 +562,9 @@
     dupsNote('');
     $('dups-title').textContent = 'Looking for duplicates';
     $('dups-title').focus();
-    pollDups();
+    pollDups(++checkNo);
   }
+  let checkNo = 0; // which check the page is following (the logo's "go to the start" ends it)
 
   // Rows of a CSV file (quoted cells may hold commas, quotes and line breaks).
   function parseCsv(text) {
@@ -603,11 +606,12 @@
   }
 
   // Asks the server how the duplicate check is going, every 0.4 s, until it has finished.
-  async function pollDups() {
+  async function pollDups(no) {
     const s = await (await fetch('/api/dups')).json();
+    if (no !== checkNo) return; // the user went to the start meanwhile
     if (s.running) {
       showProgress(s);
-      setTimeout(pollDups, 400);
+      setTimeout(() => pollDups(no), 400);
     } else if (s.error) {
       $('dups-progress').hidden = true;
       $('dups-title').textContent = 'The check stopped';
@@ -963,11 +967,52 @@
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   });
 
-  $('dups-back').addEventListener('click', () => {
+  $('dups-back').addEventListener('click', leaveDups);
+  // From the duplicates screen back to the start form.
+  function leaveDups() {
+    checkNo++;
     $('dups').hidden = true;
     setState('idle');
     showDupLast();
     $('setup-title').focus();
+  }
+
+  // ---------- The logo: back to the start form ----------
+  // While something runs, the user is asked first; yes stops it on the server (a sort or Undo after
+  // the file in hand, so files already moved stay in the undo log). Until the server confirms the
+  // stop, the page ignores that run's events, so the start form doesn't jump back to the live view.
+  let quitting = false;
+  // What is running now, as the question to ask before stopping it, or null when nothing is.
+  async function quitQuestion() {
+    const [s, d] = await Promise.all([fetch('/api/status').then(r => r.json()), fetch('/api/dups').then(r => r.json())]);
+    if (d.running) return ['Stop the duplicate check?', 'Nothing has been moved or deleted. You can check again any time.', 'Stop checking'];
+    const copy = runMode === 'copy';
+    if (s.state === 'undoing') {
+      return copy
+        ? ['Stop removing the copies?', 'The copies removed so far stay removed. Press "Remove the copies" on the start page to remove the rest.', 'Stop removing']
+        : ['Stop putting files back?', 'The files put back so far stay where they are now. Press "Put files back" on the start page to finish.', 'Stop putting back'];
+    }
+    if (s.state === 'ready') return ['Stop this sort?', `Nothing has been ${copy ? 'copied' : 'moved'} yet, so nothing changes.`, 'Stop sorting'];
+    // The sort goes on while the question is open, so the text holds whether or not files have moved yet.
+    if (s.state === 'running') {
+      return copy
+        ? ['Stop copying?', 'Files already copied stay in the sorted folder. "Remove the copies" on the start page deletes them.', 'Stop copying']
+        : ['Stop sorting?', 'Files already moved stay in their new folders. "Put files back" on the start page returns them.', 'Stop sorting'];
+    }
+    return null;
+  }
+  $('home').addEventListener('click', async () => {
+    const screen = document.body.dataset.state;
+    if (screen === 'idle') { $('setup-title').focus(); return; }
+    let q = null;
+    try { q = await quitQuestion(); } catch { /* server stopped: just go to the start */ }
+    if (q) {
+      if (!(await ask(q[0], q[1], q[2], false, 'Keep going'))) return;
+      const r = await post('/api/stop', {}).catch(() => ({ ok: false }));
+      quitting = r.ok && screen !== 'dups'; // a duplicate check sends no events to ignore
+    }
+    if (screen === 'dups') leaveDups();
+    else leaveRunning();
   });
 
   renderDupFolders();
@@ -975,7 +1020,18 @@
   // ---------- Live events ----------
   const es = new EventSource('/api/events');
   // The browser fires its own data-less "error" when the connection drops (it then reconnects).
-  const on = (name, fn) => es.addEventListener(name, ev => { if (ev.data) fn(JSON.parse(ev.data)); });
+  const ENDS = ['stopped', 'cancelled', 'done', 'undo-done'];
+  const on = (name, fn) => es.addEventListener(name, ev => {
+    if (!ev.data) return;
+    if (quitting) {
+      if (!ENDS.includes(name)) return;
+      // The run has ended: the start form's "undo the last sort" line may now apply.
+      quitting = false;
+      fetch('/api/status').then(r => r.json()).then(s => showLastRun(s.canUndo, s.undoMode)).catch(() => {});
+      return;
+    }
+    fn(JSON.parse(ev.data));
+  });
 
   on('mode', e => setRunMode(e.mode));
   on('phase', e => {
@@ -985,6 +1041,7 @@
     else if (!$('ready').hidden) { hideReady(); Viz.showBall(true); } // started from another window
   });
   on('cancelled', () => leaveRunning());
+  on('stopped', () => leaveRunning()); // stopped from another window
   on('files-found', e => {
     setCounts({ found: e.total, ...e.byType });
     Viz.found(e.byType);

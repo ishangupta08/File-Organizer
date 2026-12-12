@@ -227,7 +227,13 @@ h2 { font-size: 18px; line-height: 26px; }      /* Title/M */
   border-bottom: 1px solid var(--border-subtle);
   z-index: 2;
 }
-.brand { display: flex; align-items: center; gap: 12px; }
+/* The logo and name: a button back to the start form (app.js asks first if something is running). */
+.brand {
+  display: flex; align-items: center; gap: 12px;
+  font: inherit; color: inherit; background: none; border: 0; padding: 4px 8px 4px 4px; margin: -4px 0 -4px -4px;
+  border-radius: var(--radius-sm); cursor: pointer; transition: background-color var(--duration-fast);
+}
+.brand:hover { background: var(--background-hover); }
 .mark { display: block; width: 32px; height: 32px; }
 
 /* Stepper (not in the design system): numbered dots joined by a line. Done steps are filled
@@ -293,12 +299,13 @@ h2 { font-size: 18px; line-height: 26px; }      /* Title/M */
 body[data-state="idle"] .ball, body[data-state="idle"] .column { visibility: hidden; }
 .fx { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 5; }
 
-/* The start form: one card in the middle of the page. */
+/* The start form: one card in the middle of the page, both ways. Centred with `translate`, which
+   the entry animation's `transform` adds to instead of replacing. */
 .setup {
   position: absolute;
   left: 50%;
-  top: 16px;
-  transform: translateX(-50%);
+  top: 50%;
+  translate: -50% -50%;
   width: min(600px, calc(100% - 32px));
   max-height: calc(100% - 32px);
   overflow: auto;
@@ -308,9 +315,45 @@ body[data-state="idle"] .ball, body[data-state="idle"] .column { visibility: hid
   box-shadow: var(--shadow-ticket);
   padding: 20px 32px 24px;
   z-index: 3;
-  animation: rise-center var(--duration-base) var(--ease) both;
+  animation: rise var(--duration-base) var(--ease) both;
 }
 body:not([data-state="idle"]) .setup { display: none; }
+
+/* The hero: the app's promise and the reasons to trust it, left of the form. Only on the start
+   form and only where both fit side by side (the 1280 px app window does); narrower, the form
+   stands alone. The pair (440 + 56 gap + 600) is centred on the page. */
+.hero { display: none; }
+@media (min-width: 1140px) {
+  body[data-state="idle"] .hero {
+    display: block; position: absolute; z-index: 3;
+    left: calc(50% - 548px); top: 50%; translate: 0 -50%; width: 440px;
+    animation: rise var(--duration-base) var(--ease) both;
+  }
+  .setup { left: calc(50% - 52px); translate: 0 -50%; }
+}
+/* Too narrow for the hero beside the form: the page flows instead, the form first, then the safety
+   points and the footer under it (the headline and paragraph are left out); the page scrolls. */
+@media (max-width: 1139.98px) {
+  body[data-state="idle"] .stage { display: flex; flex-direction: column; overflow-y: auto; }
+  body[data-state="idle"] .ball, body[data-state="idle"] .column { display: none; }
+  body[data-state="idle"] .setup { position: relative; left: auto; top: auto; translate: none; flex: none; max-height: none; overflow: visible; margin: 16px auto 0; }
+  body[data-state="idle"] .hero { display: block; order: 1; flex: none; width: min(600px, calc(100% - 32px)); margin: 0 auto; padding: 8px 0 32px; }
+  .hero-title, .hero-sub { display: none; }
+}
+.hero-title { font-size: 52px; line-height: 56px; font-weight: 600; letter-spacing: -1.5px; white-space: nowrap; } /* the page's one big moment: two short lines */
+.hero-sub { margin: 16px 0 0; font-size: 16px; line-height: 28px; color: var(--text-secondary); } /* Body/M */
+.hero-points { list-style: none; margin: 32px 0 0; padding: 24px 0 0; border-top: 1px solid var(--border-divider); display: grid; gap: 12px; }
+.hero-points li { display: grid; grid-template-columns: 20px 1fr; gap: 12px; font-size: 14px; line-height: 22px; } /* Body/S */
+/* The footer: small print under the trust points, so it stays with them at any window height. */
+.hero-foot { margin-top: 48px; display: flex; gap: 24px; font-size: 12px; line-height: 18px; color: var(--text-secondary); }
+.hero-foot a { color: var(--text-accent); text-underline-offset: 3px; }
+.hero-foot a:hover { text-decoration-thickness: 2px; }
+/* A tick in the accent colour before each point (a mask, so it takes the theme's colour). */
+.hero-points li::before {
+  content: ""; width: 20px; height: 20px; margin-top: 1px; background: var(--text-accent);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M8 12.5l2.7 2.7L16 9.8'/%3E%3C/svg%3E") center / contain no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M8 12.5l2.7 2.7L16 9.8'/%3E%3C/svg%3E") center / contain no-repeat;
+}
 /* The form's title repeats the chosen tab, so only screen readers get it (it still takes focus). */
 .setup h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .steps { list-style: none; margin: 0; padding: 0; counter-reset: step; display: grid; gap: 16px; }
@@ -568,7 +611,6 @@ body:not([data-state="idle"]) .setup { display: none; }
 
 /* ---------- Motion shared by screens ---------- */
 @keyframes rise { from { opacity: 0; transform: translateY(8px); } }
-@keyframes rise-center { from { opacity: 0; transform: translate(-50%, 8px); } }
 @keyframes fade-in { from { opacity: 0; } }
 @keyframes pop { from { opacity: 0; transform: scale(0.98); } }
 

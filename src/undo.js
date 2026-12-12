@@ -41,7 +41,7 @@ async function removeEmptyDirs(dir, isRoot = true) {
 
 // Reverses the newest not-yet-undone run in `dest`. Moves go back; copies are removed, but only
 // when the copy is still exactly what was made (never a file the user changed or put there).
-export async function undoLast(dest, { speed = 'fast', onMove = () => {}, onError = () => {} } = {}) {
+export async function undoLast(dest, { speed = 'fast', onMove = () => {}, onError = () => {}, stopped = () => false } = {}) {
   const logPath = findLatestLog(dest);
   if (!logPath) return { restored: 0, failed: 0, logPath: null };
   const entries = [];
@@ -51,8 +51,9 @@ export async function undoLast(dest, { speed = 'fast', onMove = () => {}, onErro
   }
   const copiedSha = new Map(entries.filter(e => e.op === 'copied').map(e => [e.to, e.sha]));
 
-  let restored = 0, failed = 0;
+  let restored = 0, failed = 0, halted = false;
   for (const e of entries.reverse()) {
+    if (stopped()) { halted = true; break; } // the user quit: the rest is put back by the next Undo
     try {
       if (e.op === 'rmdir') {
         await fs.promises.mkdir(e.path, { recursive: true });
@@ -86,6 +87,6 @@ export async function undoLast(dest, { speed = 'fast', onMove = () => {}, onErro
   }
   await removeEmptyDirs(dest);
   // Only mark the run undone when everything came back, so pressing Undo again retries the rest.
-  if (!failed) fs.writeFileSync(logPath + '.undone', new Date().toISOString());
-  return { restored, failed, logPath };
+  if (!failed && !halted) fs.writeFileSync(logPath + '.undone', new Date().toISOString());
+  return { restored, failed, logPath, stopped: halted };
 }

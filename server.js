@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
 import { sseHandler, onEvent } from './src/events.js';
 import * as job from './src/job.js';
-import { startDupCheck, startDupLoad, dupStatus, dupFile, isChecking, moveAside, recycle, undoAside, canUndoAside } from './src/dupcheck.js';
+import { startDupCheck, startDupLoad, dupStatus, dupFile, isChecking, moveAside, recycle, undoAside, canUndoAside, stopDupCheck } from './src/dupcheck.js';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 // libvips' cache keeps files open on Windows, which makes later moves fail with EBUSY.
@@ -33,12 +33,14 @@ app.use((req, res, next) => {
 const smallJson = express.json({ limit: '64kb' }), listJson = express.json({ limit: '16mb' });
 app.use((req, res, next) => (req.path === '/api/dups/load' ? listJson : smallJson)(req, res, next));
 
-// The page, with this run's token. The logo's address carries the file's date (icon.svg?v=...), so
+const VERSION = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8')).version;
+
+// The page, with this run's token and the app's version (shown in the footer). The logo's address carries the file's date (icon.svg?v=...), so
 // when the logo changes, the window, tab and taskbar fetch the new one instead of a cached copy.
 app.get(['/', '/index.html'], (req, res) => {
   const iconDate = Math.round(fs.statSync(path.join(ROOT, 'public', 'icon.svg')).mtimeMs);
   const html = fs.readFileSync(path.join(ROOT, 'public', 'index.html'), 'utf8')
-    .replace('__TOKEN__', TOKEN).replace(/icon\.(svg|png)/g, `icon.$1?v=${iconDate}`);
+    .replace('__TOKEN__', TOKEN).replace('__VERSION__', VERSION).replace(/icon\.(svg|png)/g, `icon.$1?v=${iconDate}`);
   res.type('html').set('Cache-Control', 'no-store').send(html);
 });
 // The logo as a 256 px PNG, made from icon.svg: Edge's app window and the taskbar use a PNG icon.
@@ -88,6 +90,12 @@ app.post('/api/start', (req, res) => {
 // The answer to a planned sort in "Show each file": { start: true } or { start: false } (cancel).
 app.post('/api/go', (req, res) => {
   const error = job.answer((req.body || {}).start);
+  res.json(error ? { ok: false, error } : { ok: true });
+});
+
+// Quits what is running (the user clicked the logo and said yes): a sort, an Undo, or a duplicate check.
+app.post('/api/stop', (req, res) => {
+  const error = dupStatus().running ? stopDupCheck() : job.stop();
   res.json(error ? { ok: false, error } : { ok: true });
 });
 

@@ -142,11 +142,24 @@ function step(name, about, total = 0) {
 }
 // Notes the file being read now, for the "Reading now" and "Just checked" lists.
 function working(p) {
+  halt();
   if (!p) return; // progress ticks without a file
   state.current = p;
   state.recent.unshift(p);
   state.recent.length = Math.min(state.recent.length, 8);
 }
+
+// Set by stopDupCheck: the check ends at the next file. It only reads files, so nothing needs undoing.
+let stopAsked = false;
+const STOP = new Error('stopped by the user');
+const halt = () => { if (stopAsked) throw STOP; };
+export function stopDupCheck() {
+  if (!state.running) return 'Nothing is running.';
+  stopAsked = true;
+  return null;
+}
+// The end of a check that failed or was stopped: a stop is not an error to show.
+const ended = e => { state.error = e === STOP ? null : `The check stopped: ${why(e)}.`; };
 
 export const dupStatus = () => state;
 export const isChecking = () => state.running || moving;
@@ -172,7 +185,8 @@ export function startDupCheck(folders) {
   const unique = roots.filter((p, i) => !roots.some((q, j) => j !== i && isInside(p, q) && !(samePath(p, q) && j > i)));
   Object.assign(state, { running: true, recent: [], found: { photo: 0, video: 0, document: 0 }, identical: 0, result: null, error: null });
   step('Finding files', 'Looking through every folder (and the folders inside them) for photos, videos and documents.');
-  run(unique).catch(e => { state.error = `The check stopped: ${why(e)}.`; }).finally(() => { state.running = false; });
+  stopAsked = false;
+  run(unique).catch(ended).finally(() => { state.running = false; });
   return null;
 }
 
@@ -190,7 +204,7 @@ async function run(roots) {
   const files = [];
   for (const root of roots) {
     const { files: found } = await scan(root, null, {
-      onFile: f => { state.done++; state.found[f.kind]++; working(f.path); },
+      onFile: f => { state.done++; halt(); state.found[f.kind]++; working(f.path); },
     });
     for (const f of found) files.push(Object.assign(f, { id: files.length, root }));
   }
@@ -206,7 +220,8 @@ export function startDupLoad(paths) {
   if (!list.length) return "That list has no files in it. Choose a list saved with File Organizer's \"Save list\".";
   Object.assign(state, { running: true, recent: [], found: { photo: 0, video: 0, document: 0 }, identical: 0, result: null, error: null });
   step('Opening the saved list', 'Checking that each file in the list is still where it was.', list.length);
-  load(list).catch(e => { state.error = `The check stopped: ${why(e)}.`; }).finally(() => { state.running = false; });
+  stopAsked = false;
+  load(list).catch(ended).finally(() => { state.running = false; });
   return null;
 }
 
@@ -223,7 +238,7 @@ async function load(list) {
       files.push({ id: files.length, path: p, name, size: st.size, mtimeMs: st.mtimeMs, ...cat, root: path.dirname(p) });
       state.found[cat.kind]++;
     } else missing++;
-    state.done++;
+    state.done++; halt();
   }
   await compare(files, [...new Set(files.map(f => f.root.toLowerCase()))], missing);
 }
@@ -258,7 +273,7 @@ async function compare(files, roots, missing) {
       if (!bySize.has(key)) bySize.set(key, []);
       bySize.get(key).push(v);
     } catch { /* unreadable picture: only the exact check applies */ }
-    state.done++;
+    state.done++; halt();
   });
   const byPixels = new Map();
   const candidates = [...bySize.values()].filter(list => list.length > 1).flat();
@@ -270,7 +285,7 @@ async function compare(files, roots, missing) {
       if (!byPixels.has(key)) byPixels.set(key, []);
       byPixels.get(key).push(v);
     } catch { /* unreadable: skip */ }
-    state.done++;
+    state.done++; halt();
   });
 
   // 4. Groups. A picture group joins several exact versions; a plain exact group has one version.
@@ -302,7 +317,7 @@ async function compare(files, roots, missing) {
         if (!f.w) [f.w, f.h] = s.orientation >= 5 ? [s.height, s.width] : [s.width, s.height];
       } catch { /* unreadable picture: file properties only */ }
     }
-    state.done++;
+    state.done++; halt();
   });
   for (const g of groups) {
     if (g.kind !== 'picture') continue;

@@ -11,10 +11,10 @@
 </head>
 <body>
   <header class="bar">
-    <div class="brand">
+    <h1><button id="home" class="brand" type="button" title="Go to the start" aria-label="File Organizer, go to the start">
       <img class="mark" src="icon.svg" alt="" width="34" height="34">
-      <h1>File Organizer</h1>
-    </div>
+      <span>File Organizer</span>
+    </button></h1>
     <ol id="rail" class="rail" aria-label="Steps" tabindex="-1" hidden>
       <li data-phase="scan">Finding files</li>
       <li data-phase="hash">Finding duplicates</li>
@@ -76,6 +76,25 @@
       </div>
     </div>
     <section id="cards-right" class="column" aria-label="Sorted folders, continued"></section>
+
+    <!-- What the app does and why it is safe, beside the start form (wide windows only). -->
+    <div id="hero" class="hero">
+      <h2 class="hero-title">Your photos, <br>finally in order.</h2>
+      <p class="hero-sub">Choose a folder. File Organizer takes the photos, videos and documents out of
+        every folder inside it and files them by type, year, month or place. Duplicates and look-alikes
+        go in their own folders for you to check.</p>
+      <ul class="hero-points">
+        <li>Sorting never deletes a file.</li>
+        <li>Changed your mind? Undo puts every file back, even after a restart.</li>
+        <li>Copy instead of move to leave your folders exactly as they are.</li>
+        <li>Works offline. Your photos never leave this PC.</li>
+      </ul>
+      <footer class="hero-foot">
+        <span>Version __VERSION__</span>
+        <a href="https://github.com/ishangupta08/File-Organizer" target="_blank" rel="noopener">Free and open source</a>
+        <a href="https://github.com/ishangupta08/File-Organizer/issues" target="_blank" rel="noopener">Report a problem</a>
+      </footer>
+    </div>
 
     <form id="setup" class="setup" autocomplete="off">
       <div class="segmented tabs" role="radiogroup" aria-label="What to do">
@@ -227,7 +246,7 @@
       <h2 id="ask-title"></h2>
       <p id="ask-text" class="dialog-text"></p>
       <div class="dialog-actions">
-        <button value="no" class="btn" autofocus>Cancel</button>
+        <button id="ask-no" value="no" class="btn" autofocus>Cancel</button>
         <button id="ask-ok" value="yes" class="btn primary"></button>
       </div>
     </form>

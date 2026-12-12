@@ -1,101 +1,117 @@
-# File Organizer: photo organizer and duplicate photo finder for Windows
+# File Organizer: free photo organizer and duplicate photo finder for Windows
 
 <img src="public/icon.svg" alt="File Organizer logo" width="88" align="right">
 
-**File Organizer** sorts years of messy photos, videos and documents into tidy folders **by date,
-type or place**, and finds the **duplicate and similar photos** you don't need. It is a free
-Windows app that runs **completely offline**: no account, no upload, no cloud. Every change can be
-undone.
+**Your photos, finally in order.**
 
-Made for the folders everyone has: old phone backups, `DCIM` and camera dumps, WhatsApp images,
-downloads, and copies of copies.
+File Organizer is a free Windows app that sorts photos, videos and documents into folders by
+date, type or place, and finds duplicate photos. Point it at a messy folder (an old phone backup,
+a `DCIM` camera dump, WhatsApp images, years of downloads) and it pulls every file out of every
+folder inside, then files them as `2018\05 May`, `Images\Screenshots` or `Thailand`.
 
-**[⬇ Download for Windows](https://github.com/ishangupta08/File-Organizer/releases/latest/download/File-Organizer-portable.zip)** (43 MB, Windows 10/11, no installation) · [All releases](https://github.com/ishangupta08/File-Organizer/releases)
+It works offline, deletes nothing, and Undo puts every file back.
 
-![File Organizer sorting photos live: files fly from the sphere into folder cards for Images, Videos and Documents, with live counts of photos, videos, documents, duplicates and look-alikes](docs/screenshots/sorting-live.png)
+**[⬇ Download for Windows](https://github.com/ishangupta08/File-Organizer/releases/latest/download/File-Organizer-portable.zip)** (43 MB zip, Windows 10 and 11, nothing to install) · [All releases](https://github.com/ishangupta08/File-Organizer/releases)
 
-## Features
+![File Organizer sorting photos live: thumbnails move from a sphere into folder cards for Images, Videos and Documents, with counts of photos, videos, documents, duplicates and look-alikes](docs/screenshots/sorting-live.png)
 
-### Organize photos and videos into folders
-- **By date**: one folder per **year**, or **year then month** (`2018\05 May\IMG_1427.jpg`). The
-  date comes from when the photo was taken (EXIF), a date in the file name (`IMG_20180512`,
-  `WhatsApp Image 2020-05-12`), or the date the file was last changed.
-- **By type**: `Images\Photos`, `Images\Screenshots`, `Images\Stickers`, `Images\GIFs`,
-  `Images\Raw`, `Videos\Screen recordings`, `Documents\PDF`, `Documents\Word`, `Documents\Excel`, …
-- **By place**: the country saved in a photo or video's GPS location (`Thailand\…`), found offline.
-- **Two levels**: any two of these, such as `Thailand\2018\…` or `2018\Images\Photos\…`.
-- Folders nested **any depth** are sorted in one go; move or copy; watch every file fly to its
-  folder, or go as fast as possible. "Show each file" shows the plan and waits for your Start.
+## What it does
+
+### Sort photos by date, type or place
+- **By date.** One folder per year, or year then month (`2018\05 May\IMG_1427.jpg`). The date
+  comes from when the photo was taken (EXIF), from a date in the file name (`IMG_20180512`,
+  `WhatsApp Image 2020-05-12`), or else from when the file was last changed.
+- **By type.** `Images\Photos`, `Images\Screenshots`, `Images\Stickers`, `Images\GIFs`,
+  `Images\Raw`, `Videos\Screen recordings`, `Documents\PDF`, `Documents\Word`,
+  `Documents\Excel` and so on.
+- **By place.** The country from the photo's or video's GPS location (`Thailand\…`), looked up
+  with a map built into the app.
+- **Two levels.** Any two of these, such as `Thailand\2018\…` or `2018\Images\Photos\…`.
+
+Folders inside folders, at any depth, are sorted in one go. You can move the files or copy them.
+With "Show each file" you see the plan first and nothing happens until you press Start; then you
+can watch each file go to its folder. You can stop at any time from the logo at the top left.
 
 ### Find duplicate photos and files
-- Finds copies across **several folders and drives**: identical files (byte for byte) and the
-  **same picture saved differently** (pixel for pixel), then compares the details (date taken,
-  camera, location).
-- Shows each set of copies with **large previews and every property**, differences in red.
-- **Choose what to keep**: the oldest, the newest or the best quality, for every group at once or
-  one by one. On a tie, the copy with the original name wins over "IMG - Copy.jpg" or "IMG (1).jpg".
-- **Move the extra copies aside** (and put them back), or send them to the **Recycle Bin**. Save the
-  list as a spreadsheet (CSV) and open it again later.
+- Finds copies across several folders and drives: files that are identical byte for byte, and the
+  same picture saved in a different format (identical pixels).
+- Shows each set of copies side by side with large previews and every detail (date taken, camera,
+  location), with the differences in red.
+- You choose what to keep: the oldest, the newest or the best quality, for all sets at once or
+  one set at a time. When two copies tie, the one with the original name beats "IMG - Copy.jpg"
+  and "IMG (1).jpg".
+- Extra copies can be moved to a folder of their own (and put back later) or sent to the Recycle
+  Bin. The list can be saved as a CSV file and opened again later.
 
-### Look-alike photos
-While sorting, near-identical photos (bursts, edits, resized versions) are spotted and set aside
-in a `Look-alikes` folder; exact duplicates go to `Duplicates`. Nothing is mixed in or lost.
+### Set aside look-alike photos
+While sorting, near-identical photos (bursts, edits, resized versions) go to a `Look-alikes`
+folder and exact copies go to `Duplicates`, so you can check them before deleting anything.
 
 | Sort a folder | Find duplicates |
 |---|---|
-| ![The Sort a folder screen: choose the folder to sort, where sorted files go, move or copy, and the folder layout (first by type, year or place, then inside by year, month, type or place)](docs/screenshots/sort-a-folder.png) | ![Find duplicates: two copies of the same photo side by side with large previews, one marked Keep and one Extra copy, and a Keep in every group choice of Oldest, Newest or Best quality](docs/screenshots/find-duplicates.png) |
+| ![The start page: the headline Your photos, finally in order, four promises (sorting never deletes a file, Undo puts every file back, Copy leaves your folders as they are, works offline), and the Sort a folder form: folder to sort, where sorted files go, move or copy, and how to make folders](docs/screenshots/sort-a-folder.png) | ![Find duplicates: two copies of the same photo side by side with large previews, one marked Keep and one Extra copy, and a choice of Oldest, Newest or Best quality for every group](docs/screenshots/find-duplicates.png) |
 
-![Sorting finished in dark mode: All copied, 106 files in 16 folders, with folder cards for photos, screenshots, stickers, GIFs, videos, PDF, Word, Excel, PowerPoint and text, plus Duplicates and Look-alikes set aside](docs/screenshots/sorted-dark-mode.png)
+![Sorting finished in dark mode: 106 files copied into 16 folders, with cards for photos, screenshots, stickers, GIFs, videos, PDF, Word, Excel, PowerPoint and text files, plus Duplicates and Look-alikes set aside](docs/screenshots/sorted-dark-mode.png)
 
-## Your files are safe
-- **Nothing is deleted.** Files are moved or copied, never removed. The only exception is "Delete
-  extra copies", which sends the copies you chose to the Recycle Bin, where you can restore them.
-- **Everything can be undone.** Every move, copy and folder rename is written to a log *before* it
-  happens, so **Put files back** restores everything exactly, even after a crash or a restart.
-- **Private and offline.** No internet connection is used, ever: no account, no upload, no
-  tracking. The app only listens on your own PC (`127.0.0.1`), and whole drives or Windows folders
-  can't be sorted by mistake.
+## Is it safe for my photos?
+- **Sorting never deletes a file.** Files are moved or copied, never removed. The one exception is
+  "Delete extra copies" in Find duplicates, which sends the copies you picked to the Recycle Bin,
+  where you can restore them.
+- **Undo works even after a restart.** Every move, copy and folder rename is written to a log
+  before it happens. **Put files back** uses that log to return every file to where it was, even
+  after a crash.
+- **Copy mode leaves your folders untouched.** Choose Copy and the originals stay exactly as they
+  are.
+- **Offline and private.** The app never connects to the internet: no account, no upload, no
+  tracking. It runs only on your own PC (`127.0.0.1`), and it won't sort a whole drive or a
+  Windows system folder by mistake.
 
-## Supported files
+## Supported file types
 | Kind | Formats |
 |---|---|
 | Photos | JPG, JPEG, PNG, GIF, BMP, WebP, HEIC, HEIF, TIFF, and camera RAW (CR2, NEF, DNG, ARW, RAW) |
 | Videos | MP4, MOV, AVI, MKV, 3GP, WMV, M4V, MTS, M2TS, MPG, MPEG, WebM, FLV |
 | Documents | PDF, DOC, DOCX, ODT, RTF, XLS, XLSX, ODS, CSV, PPT, PPTX, ODP, TXT |
 
-Other files (music, apps, …) are left where they are. HEIC and RAW photos are sorted by date and
-checked for exact duplicates; previews and look-alike matching use the other picture formats.
+Other files (music, programs and so on) stay where they are. HEIC and RAW photos are sorted by
+date and checked for exact copies; previews and look-alike matching use the other picture formats.
 
-## Download and start
+## Download and install
 1. **[Download File-Organizer-portable.zip](https://github.com/ishangupta08/File-Organizer/releases/latest/download/File-Organizer-portable.zip)**.
-2. Right-click it → **Extract All…** (it won't run from inside the zip).
-3. Open the extracted folder and double-click **File Organizer.exe**. It opens in its own window;
-   close the window to stop.
+2. Right-click the zip and choose **Extract All…** (it won't run from inside the zip).
+3. Open the extracted folder and double-click **File Organizer.exe**. It opens in its own window.
+   Close the window to quit.
 
-Needs Windows 10 or 11 (64-bit). Nothing to install, no admin rights, no internet. It is portable:
-copy the folder to a USB stick or another PC. If Windows says **"Windows protected your PC"** (it
-does for new programs that aren't signed by a company), click **More info → Run anyway**.
+It needs Windows 10 or 11 (64-bit). There is nothing to install, no admin rights are needed and no
+internet. The folder is portable, so you can copy it to a USB stick or another PC. Windows may say
+**"Windows protected your PC"**, as it does for any new program that isn't signed by a company:
+click **More info**, then **Run anyway**.
 
-## FAQ
-**Is it free?** Yes. It is open source under the [MIT license](LICENSE): free to use, copy, change
+## Questions
+**Is it free?** Yes. It's open source under the [MIT license](LICENSE), free to use, copy, change
 and share.
 
-**Does it upload my photos anywhere?** No. It never connects to the internet; everything happens
-on your PC.
+**Does it upload my photos?** No. It never connects to the internet. Everything happens on your PC.
 
 **Can I undo a sort?** Yes. **Put files back** returns every file to where it was (or removes the
-copies, if you copied), even after closing the app.
+copies, if you copied), even after you close the app.
+
+**Can I stop a sort halfway?** Yes. Click the logo at the top left and choose **Stop sorting**.
+Files already moved stay in their new folders, and **Put files back** on the start page returns
+them. Stopping a duplicate check changes nothing.
 
 **Will it delete my duplicates?** Only if you choose "Delete extra copies", and then they go to the
-Recycle Bin. Otherwise duplicates are moved into their own folder for you to look at.
+Recycle Bin. Otherwise duplicates are moved into a folder of their own for you to look through.
 
-**Does it work with external drives and USB sticks?** Yes, for sorting and finding duplicates.
-Sending copies to the Recycle Bin works on internal drives only (USB sticks have no Recycle Bin);
-move them aside instead.
+**Does it work with external hard drives and USB sticks?** Yes, for sorting and for finding
+duplicates. Sending copies to the Recycle Bin works on internal drives only (USB sticks have no
+Recycle Bin), so move them aside instead.
 
-**How does it know where a photo was taken?** From the GPS location saved in the photo or video by
-your phone, matched to a country with a built-in offline map. Files without a location are sorted
+**How does it know where a photo was taken?** From the GPS location your phone saved in the photo
+or video, matched to a country with a map built into the app. Files without a location are sorted
 by type instead.
+
+**Does it work on Mac or Linux?** No, it is made for Windows 10 and 11.
 
 ## For developers
 Built with Node.js and [Express](https://expressjs.com), [sharp](https://sharp.pixelplumbing.com)

@@ -69,6 +69,28 @@ export function isBusy() {
 // While a planned sort waits for the go-ahead: resolves true (start) or false (cancel).
 let decide = null;
 
+// Set when the user quits (clicks the logo and says yes). Finding and checking end at the next
+// file (STOP is thrown from the progress callbacks); moving and undoing end before the next file.
+let stopAsked = false;
+const STOP = new Error('stopped by the user');
+const halt = () => { if (stopAsked) throw STOP; };
+
+// Stops what is running: a sort at any step, or an Undo. Returns an error string or null.
+export function stop() {
+  if (job.state === 'ready' && decide) { decide(false); return null; }
+  if (job.state !== 'running' && job.state !== 'undoing') return 'Nothing is running.';
+  stopAsked = true;
+  return null;
+}
+
+// After a stop: back to idle, tell the page, and forget the run's live state.
+function stopped() {
+  stopAsked = false;
+  job.state = 'idle';
+  emit('stopped', {});
+  resetState();
+}
+
 // The user's answer to a planned sort. Returns an error string or null.
 export function answer(start) {
   if (job.state !== 'ready' || !decide) return 'There is no sort waiting to start.';
@@ -108,7 +130,14 @@ export function start({ source, dest, speed, mode, layout }) {
   const destExisted = !!dest && fs.existsSync(dest);
   const err = validate(source, dest);
   if (err) return err;
+  stopAsked = false;
   run(source, dest, speed === 'fast' ? 'fast' : 'watch', mode === 'copy' ? 'copy' : 'move', parseLayout(layout) ? layout : 'type', destExisted).catch(e => {
+    if (e === STOP) {
+      // Quit before anything was moved: remove the sorted-files folder if this run made it and it is empty.
+      if (!destExisted) { try { fs.rmdirSync(dest); } catch { /* not empty, or not made */ } }
+      stopped();
+      return;
+    }
     job.state = 'error';
     emit('error', { message: `Sorting stopped: ${why(e)}. Files already sorted can be put back with Undo.` });
     resetState(); // a page opened now starts clean, not with half a run
@@ -134,6 +163,7 @@ async function run(source, dest, speed, mode, layout, destExisted) {
   const sendFound = throttle('files-found', 100);
   const { folders, files } = await scan(source, dest, {
     onFile: f => {
+      halt();
       c.found++;
       byType[f.kind]++;
       sendFound(() => ({ total: c.found, byType: { ...byType } }));
@@ -149,7 +179,7 @@ async function run(source, dest, speed, mode, layout, destExisted) {
   phase('hash');
   const sendProgress = throttle('progress', 100);
   c.duplicates = await findExactDuplicates(files, {
-    onProgress: p => sendProgress(p),
+    onProgress: p => { halt(); sendProgress(p); },
     onError: error,
   });
   sendProgress.flush();
@@ -158,7 +188,7 @@ async function run(source, dest, speed, mode, layout, destExisted) {
   // Look-alike photos
   phase('similar');
   await findSimilar(files, 6, {
-    onProgress: p => sendProgress(p),
+    onProgress: p => { halt(); sendProgress(p); },
     onGroup: e => { c.similar += e.memberIds.length; },
     onError: error,
   });
@@ -169,6 +199,7 @@ async function run(source, dest, speed, mode, layout, destExisted) {
   const needs = layoutNeeds(layout);
   if (needs.dates) await findYears(files);
   if (needs.places) await findPlaces(files);
+  halt();
   const ordered = plan(files, dest, { layout });
   // photos: every photo in the order it will be moved (-1 where no thumbnail can be made), so the
   // sphere can show each photo's thumbnail where it will leave from.
@@ -215,10 +246,12 @@ async function run(source, dest, speed, mode, layout, destExisted) {
       tick();
     },
     onError: error,
+    stopped: () => stopAsked,
   });
+  const quit = stopAsked;
 
   // Copying leaves the source folders as they were, so there is nothing to tidy.
-  if (mode === 'move') {
+  if (mode === 'move' && !quit) {
     phase('clean');
     await cleanEmptyFolders(folders, logPath);
   }
@@ -228,6 +261,8 @@ async function run(source, dest, speed, mode, layout, destExisted) {
   try { writeReport(reportPath, job.report.args); } catch (e) { error({ message: `Couldn't save the list of changes: ${why(e)}.` }); }
 
   sendCounts.flush();
+  // Quit while moving: the files moved so far stay sorted; the start form offers Undo for them.
+  if (quit) { stopped(); return; }
   emit('counts', { ...c });
   job.state = 'done';
   phase('done');
@@ -281,6 +316,7 @@ export function undo({ speed = 'fast' } = {}) {
   const dest = lastDest();
   if (!dest) return 'There is no sort to undo.';
   job.state = 'undoing';
+  stopAsked = false;
   (async () => {
     phase('undo');
     const c = job.counts;
@@ -295,7 +331,9 @@ export function undo({ speed = 'fast' } = {}) {
         sendCounts(() => ({ ...c }));
       },
       onError: e => { c.errors++; emit('error', e); },
+      stopped: () => stopAsked,
     });
+    if (stopAsked) { stopped(); return; } // the rest goes back with the next Undo
     sendCounts.flush();
     emit('counts', { ...c });
     job.state = 'idle';
