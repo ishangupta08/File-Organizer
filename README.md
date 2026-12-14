@@ -5,17 +5,44 @@
 **Your photos, finally in order.**
 
 File Organizer is a free Windows app that sorts photos, videos and documents into folders by
-date, type or place, and finds duplicate photos. Point it at a messy folder (an old phone backup,
-a `DCIM` camera dump, WhatsApp images, years of downloads) and it pulls every file out of every
-folder inside, then files them as `2018\05 May`, `Images\Screenshots` or `Thailand`.
+date, type or place, and finds duplicate and similar photos. Point it at a messy folder (an old
+phone backup, a `DCIM` camera dump, WhatsApp images, years of downloads) and it pulls every file
+out of every folder inside, then files them as `2018\05 May`, `Images\Screenshots` or `Thailand`.
 
-It works offline, deletes nothing, and Undo puts every file back.
+It works offline, never deletes a file while sorting, and Undo puts everything back.
 
 **[⬇ Download the installer](https://github.com/ishangupta08/File-Organizer/releases/latest/download/File-Organizer-Setup.exe)** (43 MB, Windows 10 and 11) · **[⬇ Portable zip](https://github.com/ishangupta08/File-Organizer/releases/latest/download/File-Organizer-portable.zip)** (no install) · [All releases](https://github.com/ishangupta08/File-Organizer/releases)
 
 ![File Organizer sorting photos live: thumbnails move from a sphere into folder cards for Images, Videos and Documents, with counts of photos, videos, documents, duplicates and look-alikes](docs/screenshots/sorting-live.png)
 
-## What it does
+## Key features
+- **Sort photos by date.** Year or year and month folders, using the date the photo was taken
+  (EXIF), a date in the file name, or the file's own date.
+- **Sort by type or place.** Photos, screenshots, stickers, GIFs, RAW, videos, screen recordings,
+  PDF, Word, Excel. Or by country, from the GPS location saved in the photo.
+- **Find duplicate photos** across several folders and drives, including the same picture saved
+  as a different format. Compare copies side by side, with the differences in red.
+- **Set aside similar photos.** Bursts, edits and resized versions go to a `Look-alikes` folder
+  for you to check.
+- **Undo everything.** Every move is logged first, so **Put files back** works even after a crash
+  or restart.
+- **Private.** No account, no upload, no internet. Your photos never leave your PC.
+- **Free and open source**, with no trial, no limits and no ads.
+
+## How to use it
+1. Open File Organizer and choose **Sort a folder** or **Find duplicates**.
+2. Pick the folder with your photos, and where the sorted files should go.
+3. Choose Move or Copy and how to make the folders (by date, type or place).
+4. Press **Start sorting** and watch each file go to its folder.
+
+Not happy with the result? Press **Put files back** on the start page.
+
+## A free alternative to paid photo tools
+Paid apps such as PhotoMove, Duplicate Photos Fixer Pro, Easy Duplicate Finder and Duplicate
+Photo Cleaner each do part of this job: sorting photos into date folders, or finding duplicate
+images. File Organizer does both in one free app, and works fully offline.
+
+## Features in detail
 
 ### Sort photos by date, type or place
 - **By date.** One folder per year, or year then month (`2018\05 May\IMG_1427.jpg`). The date
@@ -121,6 +148,9 @@ Recycle Bin), so move them aside instead.
 **How does it know where a photo was taken?** From the GPS location your phone saved in the photo
 or video, matched to a country with a map built into the app. Files without a location are sorted
 by type instead.
+
+**Is there a free alternative to PhotoMove or Duplicate Photos Fixer?** Yes, File Organizer sorts
+photos into date folders and finds duplicate and similar photos, for free and offline.
 
 **Does it work on Mac or Linux?** No, it is made for Windows 10 and 11.
 
