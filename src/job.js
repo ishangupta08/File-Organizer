@@ -203,7 +203,7 @@ async function run(source, dest, speed, mode, layout, destExisted) {
   const ordered = plan(files, dest, { layout });
   // photos: every photo in the order it will be moved (-1 where no thumbnail can be made), so the
   // sphere can show each photo's thumbnail where it will leave from.
-  emit('plan', { cards: cardList(files, layout), photos: ordered.filter(f => f.kind === 'photo').map(f => (f.canThumb ? f.id : -1)) });
+  emit('plan', { cards: cardList(files, layout), dest, photos: ordered.filter(f => f.kind === 'photo').map(f => (f.canThumb ? f.id : -1)) });
   sendCounts.flush();
   emit('counts', { ...c });
 

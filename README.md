@@ -24,6 +24,8 @@ It works offline, never deletes a file while sorting, and Undo puts everything b
   as a different format. Compare copies side by side, with the differences in red.
 - **Set aside similar photos.** Bursts, edits and resized versions go to a `Look-alikes` folder
   for you to check.
+- **See the result first.** With "Show each file", a folder tree shows the folders you will get and
+  how many files go in each, before anything moves.
 - **Undo everything.** Every move is logged first, so **Put files back** works even after a crash
   or restart.
 - **Private.** No account, no upload, no internet. Your photos never leave your PC.
@@ -56,9 +58,12 @@ images. File Organizer does both in one free app, and works fully offline.
 - **Two levels.** Any two of these, such as `Thailand\2018\…` or `2018\Images\Photos\…`.
 
 Folders inside folders, at any depth, are sorted in one go. You can move the files or copy them.
-With "Show each file" you see the plan first and nothing happens until you press Start; then you
+With "Show each file" you first see the finished folders as a tree, with how many files each one
+will get, and nothing happens until you press Start; then you
 can watch each file go to its folder. You can stop at any time from the logo at the top left.
 Need a new folder for the sorted files? Make it from the folder picker with **New folder**.
+
+![Ready to copy: a folder tree shows Sorted photos with Images, Photos, Duplicates, Look-alikes, Screenshots, Stickers and Videos, how many files each folder will get, and the Start copying and Cancel buttons](docs/screenshots/folder-tree.png)
 
 ### Find duplicate photos and files
 - Finds copies across several folders and drives: files that are identical byte for byte, and the

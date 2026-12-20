@@ -292,11 +292,49 @@
   $('new-run').addEventListener('click', leaveRunning);
 
   // ---------- "Show each file": the plan, then the user's go ----------
+  let planned = { cards: [], dest: '' }; // the last plan sent: every folder with its count, and where they go
+  const TREE_OPEN_MAX = 20; // a plan with more folders than this starts with only its first one open
+
+  // Draws the planned folders as they will look in File Explorer, so the user sees the result before
+  // anything moves. A folder with folders inside opens and closes; its number includes those inside.
+  function drawTree() {
+    // The top row is the sorted-files folder: its own name, with the full path on hover.
+    const root = { name: planned.dest.split('\\').filter(Boolean).pop(), path: planned.dest, total: 0, kids: new Map() };
+    for (const c of planned.cards) {
+      let node = root;
+      node.total += c.total;
+      for (const name of c.key.split('\\')) {
+        if (!node.kids.has(name)) node.kids.set(name, { name, total: 0, kids: new Map() });
+        node = node.kids.get(name);
+        node.total += c.total;
+      }
+    }
+    // One folder: its row, and below it the folders inside.
+    const row = (node, open) => {
+      const line = el(node.kids.size ? 'summary' : 'div', 'tree-row');
+      const name = el('span', 'tree-name', node.name);
+      name.title = node.path || node.name;
+      line.append(name, el('span', 'tree-count', plural(node.total, 'file', 'files')));
+      if (!node.kids.size) return line;
+      const box = el('details');
+      const list = el('ul');
+      const small = planned.cards.length <= TREE_OPEN_MAX;
+      [...node.kids.values()].forEach((kid, i) => {
+        const li = el('li');
+        li.append(row(kid, small || i === 0));
+        list.append(li);
+      });
+      box.open = open;
+      box.append(line, list);
+      return box;
+    };
+    $('tree').replaceChildren(row(root, true));
+    $('tree').scrollTop = 0;
+  }
+
   function showReady(c) {
     const copy = runMode === 'copy';
     const s = [];
-    if (c.duplicates) s.push(`${plural(c.duplicates, 'duplicate goes', 'duplicates go')} in Duplicates folders.`);
-    if (c.similar) s.push(`${plural(c.similar, 'look-alike photo goes', 'look-alike photos go')} in Look-alikes.`);
     if (c.skipped) s.push(`${plural(c.skipped, 'file of another kind stays', 'files of other kinds stay')} where ${c.skipped === 1 ? 'it is' : 'they are'}.`);
     if (c.errors) s.push(`${plural(c.errors, 'file', 'files')} couldn't be read; the list of changes will say which.`);
     $('ready-title').textContent = copy ? 'Ready to copy' : 'Ready to sort';
@@ -304,7 +342,8 @@
     $('ready-text').textContent = s.join(' ');
     $('ready-text').hidden = !s.length;
     $('go').textContent = copy ? 'Start copying' : 'Start moving';
-    $('ready-hint').textContent = `Each card shows how many files it will get. Nothing has been ${copy ? 'copied' : 'moved'} yet.`;
+    drawTree();
+    $('ready-hint').textContent = `Nothing has been ${copy ? 'copied' : 'moved'} yet.`;
     $('go').disabled = $('cancel').disabled = false;
     showPanel($('ready'), $('ready-title'),
       `${$('ready-title').textContent}. ${$('ready-sub').textContent} Press ${$('go').textContent} when you are ready.`);
@@ -1059,7 +1098,7 @@
     $('progress').firstElementChild.style.width = pct + '%';
     $('progress').setAttribute('aria-valuenow', pct);
   });
-  on('plan', e => Viz.plan(e.cards || [], e.photos));
+  on('plan', e => { planned = e; Viz.plan(e.cards, e.photos); });
   on('move', e => Viz.move(e));
   on('counts', e => setCounts(e));
   on('filled', e => Viz.setFilled(e));

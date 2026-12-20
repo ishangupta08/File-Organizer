@@ -74,6 +74,7 @@
   --icon-folder: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2z'/%3E%3C/svg%3E");
   --icon-drive: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M22 12H2'/%3E%3Cpath d='M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11zM6 16h.01M10 16h.01'/%3E%3C/svg%3E");
   --icon-arrow-up: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 19V5M6 11l6-6 6 6'/%3E%3C/svg%3E");
+  --icon-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 6l6 6-6 6'/%3E%3C/svg%3E");
   --icon-folder-plus: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2z'/%3E%3Cpath d='M12 10v6M9 13h6'/%3E%3C/svg%3E");
 
   --font-family: "IBM Plex Sans", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
@@ -658,6 +659,24 @@ body:not([data-state="idle"]) .setup { display: none; }
 .finale-actions { align-self: stretch; display: grid; gap: 8px; padding-top: 8px; }
 .finale-hint { margin: 0; color: var(--text-secondary); }
 .finale .error { align-self: stretch; }
+/* "Ready to sort": the planned folders as a tree. It scrolls inside the panel, and gives up height
+   first, so Start and Cancel are always in view. */
+.ball { grid-template: minmax(0, 1fr) / minmax(0, 1fr); }
+#ready { max-height: calc(100% - 16px); overflow: auto; } /* very short windows scroll the panel itself */
+#ready > * { flex: none; }
+#ready .tree { flex: 0 1 auto; }
+#ready .tree + .finale-text { margin-top: 0; }
+.tree { align-self: stretch; min-height: 96px; max-height: 320px; overflow: auto; padding: 4px; border: 1px solid var(--border-subtle); border-radius: var(--radius-md); }
+.tree ul { list-style: none; margin: 0 0 0 15px; padding: 0; border-left: 1px solid var(--border-divider); }
+.tree-row { display: flex; align-items: center; gap: 8px; min-height: 32px; padding: 4px 8px 4px 32px; border-radius: var(--radius-sm); font-size: 14px; line-height: 20px; } /* Body/S */
+.tree-row::before { content: ""; width: 16px; height: 16px; flex: none; background: var(--icon-accent); mask: var(--icon-folder) center / contain no-repeat; }
+.tree-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tree-count { color: var(--text-secondary); white-space: nowrap; font-variant-numeric: tabular-nums; }
+summary.tree-row { cursor: pointer; font-weight: 500; padding-left: 8px; }
+summary.tree-row::after { content: ""; order: -1; width: 16px; height: 16px; flex: none; background: var(--text-secondary); mask: var(--icon-chevron) center / contain no-repeat; transition: rotate var(--duration-fast); }
+details[open] > summary.tree-row::after { rotate: 90deg; }
+summary.tree-row:hover { background: var(--background-hover); }
+summary.tree-row:focus-visible { outline: 2px solid var(--border-focus); outline-offset: -2px; }
 /* Short windows (the app's own is 820 tall): a little tighter, so the longest ending still fits. */
 @media (max-height: 860px) { .finale { padding: 24px; gap: 12px; } }
 
